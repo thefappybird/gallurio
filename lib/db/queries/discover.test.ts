@@ -298,6 +298,16 @@ describe("getDiscoverPortfolio", () => {
 });
 
 describe("getDiscoverPortfolio images", () => {
+  it("omits legacy image props that the gallery renderer ignores", async () => {
+    const ws = await Workspace.create(makeListed("legacy-images", {
+      publicPage: { publishedAt: new Date(), data: { home: { root: {}, content: [
+        { type: "GalleryGrid", props: { images: [{ publicId: "visible" }], backgroundImages: [{ publicId: "hidden" }] } },
+      ] }, gallery: null } },
+    }));
+    await GalleryItem.create([item(ws._id, "visible"), item(ws._id, "hidden", { caption: "private legacy image" })]);
+    const detail = await getDiscoverPortfolio("legacy-images", NOW);
+    expect(detail?.images.map((image) => image.url)).toEqual(["https://cdn.test/visible/w1600"]);
+  });
   it("returns public image metadata without exposing a hidden client or unrelated fields", async () => {
     const ws = await Workspace.create(makeListed("metadata", {
       publicPage: { publishedAt: new Date(), data: { home: { root: {}, content: [gridOf(["photo"])] }, gallery: null } },

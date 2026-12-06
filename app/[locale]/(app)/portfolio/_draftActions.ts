@@ -461,8 +461,8 @@ export async function publishDraftAction(id: unknown, opts?: unknown): Promise<D
           .select({ width: 1, height: 1 })
           .lean()
       : null;
-    set["discover.coverAssetId"] = cover?.publicId ?? "";
-    set["discover.coverUrl"] = cover
+    set["discover.coverAssetId"] = coverItem ? cover!.publicId : "";
+    set["discover.coverUrl"] = coverItem && cover
       ? imageDeliveryUrl(cover.publicId, { width: 1200, fit: "scale-down" })
       : "";
     set["discover.coverWidth"] = coverItem?.width ?? null;

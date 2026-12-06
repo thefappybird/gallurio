@@ -14,6 +14,9 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn() }),
   usePathname: () => "/discover",
 }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "cf-connecting-ip": "192.0.2.1" }) }));
+const rateLimit = vi.fn();
+vi.mock("@/lib/server/rateLimit", () => ({ rateLimit: (...args: unknown[]) => rateLimit(...args) }));
 
 const listDiscoverPortfolios = vi.fn();
 const getDiscoverPortfolio = vi.fn();
@@ -40,11 +43,25 @@ const render = async (searchParams: Record<string, string>) =>
   );
 
 beforeEach(() => {
+  rateLimit.mockReset().mockReturnValue({ ok: true });
   listDiscoverPortfolios.mockReset().mockResolvedValue({ items: [card], nextCursor: null });
   getDiscoverPortfolio.mockReset();
 });
 
 describe("Discover page", () => {
+  it("limits page reads using the same IP bucket as the public API", async () => {
+    rateLimit.mockReturnValue({ ok: false });
+    await render({ p: "alpha" });
+    expect(rateLimit).toHaveBeenCalledWith("discover:192.0.2.1", { limit: 120, windowMs: 60_000 });
+    expect(listDiscoverPortfolios).not.toHaveBeenCalled();
+    expect(getDiscoverPortfolio).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
+
+  it("does not query an invalid or oversized detail slug", async () => {
+    await render({ p: "a".repeat(101) });
+    expect(getDiscoverPortfolio).not.toHaveBeenCalled();
+  });
   it("opens the account prompt from the get started callout", async () => {
     await render({});
     fireEvent.click(screen.getByRole("button", { name: "marketing.discover:cta.button" }));

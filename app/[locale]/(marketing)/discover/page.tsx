@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getDiscoverPortfolio, listDiscoverPortfolios, type BusinessType } from "@/lib/db/queries/discover";
 import { marketingMetadata } from "@/lib/seo/metadata";
 import { BUSINESS_TYPE_VALUES } from "@/lib/validators/workspace";
+import { getClientIp } from "@/lib/server/getClientIp";
+import { rateLimit } from "@/lib/server/rateLimit";
 import { DiscoverGrid } from "./_components/discover-grid";
 import { SignupDialog } from "./_components/signup-dialog";
 
@@ -30,15 +33,20 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
 export default async function DiscoverPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations("marketing.discover");
+  const limit = rateLimit(`discover:${getClientIp(await headers())}`, { limit: 120, windowMs: 60_000 });
+  if (!limit.ok) {
+    return <div className="mx-auto max-w-7xl px-4 py-10" role="alert">{t("error.list")}</div>;
+  }
   const raw = await searchParams;
 
   // Same filter the API accepts: "other" is never a category filter.
   const requested = first(raw.category);
   const category = BUSINESS_TYPE_VALUES.find((v) => v !== "other" && v === requested) as BusinessType | undefined;
   const q = (first(raw.q) ?? "").trim().slice(0, 60);
-  const slug = first(raw.p)?.trim();
+  const candidate = first(raw.p)?.trim();
+  const slug = candidate && candidate.length <= 100 && /^[a-z0-9-]+$/i.test(candidate) ? candidate : undefined;
 
-  const t = await getTranslations("marketing.discover");
   const [{ items, nextCursor }, detail] = await Promise.all([
     listDiscoverPortfolios({ category, q }),
     slug ? getDiscoverPortfolio(slug) : Promise.resolve(null),

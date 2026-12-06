@@ -32,6 +32,13 @@ describe("firstHomeImage", () => {
     expect(firstHomeImage({ content: [{ type: "Heading", props: { text: "Hi" } }] })).toBeNull();
   });
 
+  it("ignores legacy gallery backgrounds and unrelated image props", () => {
+    expect(firstHomeImage({ content: [
+      { type: "Heading", props: { images: [img("hidden")] } },
+      { type: "GalleryGrid", props: { backgroundImages: [img("old-bg")], images: [img("visible")] } },
+    ] })).toEqual({ publicId: "visible" });
+  });
+
   it("skips malformed entries and returns the first valid publicId", () => {
     const home = {
       content: [

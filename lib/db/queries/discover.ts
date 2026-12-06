@@ -7,6 +7,7 @@ import { collectBlocks } from "@/lib/page-builder/blockTree";
 import { imageDeliveryUrl } from "@/lib/storage/cloudflareImages";
 import type { PuckData } from "@/lib/page-builder/types";
 import { entitledMatch } from "@/lib/discover/entitledMatch";
+import { renderedImageKeys } from "@/lib/discover/firstHomeImage";
 import { renderableBlocksAggExpr } from "@/lib/db/queries/publicPage";
 import { resolveBrandKit } from "@/lib/page-builder/resolveBrandKit";
 import { resolveEffectiveFonts, type PortfolioFontSelection } from "@/lib/page-builder/fonts";
@@ -246,7 +247,7 @@ function collectRefs(pages: Array<PuckData | null | undefined>): Ref[] {
   for (const page of pages) {
     if (!page || typeof page !== "object") continue;
     for (const block of collectBlocks(page)) {
-      for (const key of ["images", "backgroundImages"]) {
+      for (const key of renderedImageKeys(block.type)) {
         const imgs = block.props?.[key];
         if (!Array.isArray(imgs)) continue;
         for (const img of imgs as ImageRef[]) {

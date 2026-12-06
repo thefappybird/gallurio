@@ -531,7 +531,7 @@ describe("publishDraftAction discover listing", () => {
 
   it("publish writes cover fields from the first Home image, dimensions from its GalleryItem", async () => {
     await seedWorkspace();
-    await GalleryItem.create({
+    const coverItem = await GalleryItem.create({
       workspaceId: mockCtx.workspace._id,
       assetId: "cover-1",
       url: "https://imagedelivery.net/hash/cover-1/public",
@@ -547,7 +547,7 @@ describe("publishDraftAction discover listing", () => {
       height: 1,
     });
     const draft = await seedDraft({
-      content: [{ type: "GalleryPreset", props: { id: "g", images: [{ publicId: "cover-1" }] } }],
+      content: [{ type: "GalleryGrid", props: { id: "g", images: [{ id: String(coverItem._id), publicId: "cover-1" }] } }],
       root: {},
     });
 
@@ -559,6 +559,16 @@ describe("publishDraftAction discover listing", () => {
     expect(ws!.discover?.coverUrl).toBe("https://imagedelivery.net/hash/cover-1/public");
     expect(ws!.discover?.coverWidth).toBe(4000);
     expect(ws!.discover?.coverHeight).toBe(3000);
+  });
+
+  it("does not publish a foreign asset as a Discover cover", async () => {
+    await seedWorkspace();
+    await GalleryItem.create({ workspaceId: new Types.ObjectId(), assetId: "foreign", url: "https://imagedelivery.net/hash/foreign/public" });
+    const draft = await seedDraft({ content: [{ type: "PageBody", props: { id: "body", backgroundImages: [{ publicId: "foreign" }] } }], root: {} });
+    expect(await publishDraftAction(String(draft._id))).toEqual({ ok: true });
+    const ws = await Workspace.findById(mockCtx.workspace._id).lean();
+    expect(ws!.discover?.coverAssetId).toBe("");
+    expect(ws!.discover?.coverUrl).toBe("");
   });
 
   it("publish with no Home image clears the cover fields", async () => {

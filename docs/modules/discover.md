@@ -21,7 +21,7 @@ discover: {
 
 - **`listed` is tri-state.** `true` / `false` are explicit owner choices; **unset means never decided and is treated as not listed**. There is deliberately **no schema default and no backfill**: a default would be applied when an old document is hydrated and persisted by any unrelated `.save()`, silently listing a portfolio. The UI initialises both toggles to `listed ?? true`; the database is only written on an explicit save or publish. Queries match `listed: true` strictly, never `$ne: false`.
 - **`listedAt` is set once**, by `listingSet(prev, next, now)` (`lib/discover/rules.ts`), the first time a write leaves the workspace both published and listed. It is never reset, so unlisting, unpublishing and re-listing cannot bump a portfolio to the top. It is the sort key. Writers: settings save, `publishDraftAction`, and `togglePublicPagePublishedAction(true)` (stamps a page that was listed while unpublished, or published through the settings Publish button with a saved `listed === true` but no `listedAt`).
-- **`cover*`** is a denormalized fallback cover written **only** by `publishDraftAction`, in the same `$set` as the publish. It takes `firstHomeImage()` of the final published Home tree (render order, `backgroundImages` before `images`), with dimensions from the tenant-scoped `GalleryItem`; with no image all four fields are cleared. It exists so the directory query never reads `publicPage.data`.
+- **`cover*`** is a denormalized fallback cover written **only** by `publishDraftAction`, in the same `$set` as the publish. It takes `firstHomeImage()` of the final published Home tree from rendered image fields and requires a matching tenant-scoped `GalleryItem`; without one all four fields are cleared. It exists so the directory query never reads `publicPage.data`.
 - Unpublish and the billing lifecycle wipe set `publishedAt = null`; the listing drops automatically and `listed` is left alone, so republishing restores it.
 
 ## Listing filter
@@ -72,7 +72,7 @@ Listing changes on a **live** page are always explicit; a never-published page t
 
 - `GET /api/public/discover?category=&q=&cursor=&limit=` -> `{ items: DiscoverCard[], nextCursor }`.
 - `GET /api/public/discover/[slug]` -> `DiscoverDetail` (card + `images`), 404 for any non-listed slug (no existence leak).
-- Node runtime, Zod-validated query, generic error bodies (`invalid_query`, `not_found`, `rate_limited`, `server_error`), all `no-store`. Both routes share one per-IP bucket `discover:${ip}`: 120 requests per 60s, `429` with `Retry-After`. **Omit empty params**: an empty `category=` or `limit=` returns 400.
+- Node runtime, Zod-validated query, generic error bodies (`invalid_query`, `not_found`, `rate_limited`, `server_error`), all `no-store`. Both routes and the server-rendered Discover page share one per-IP bucket `discover:${ip}`: 120 requests per 60s. API requests return `429` with `Retry-After`; the page shows an error when limited. **Omit empty params**: an empty `category=` or `limit=` returns 400.
 
 ## Dev seed samples
 
