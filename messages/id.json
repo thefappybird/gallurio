@@ -1,6 +1,93 @@
 {
   "marketing": {
+    "discover": {
+      "metadata": {
+        "title": "Jelajahi portofolio yang dibuat di Gallurio",
+        "description": "Temukan portofolio fotografer, perencana acara, tempat acara, dan bisnis kreatif lainnya, semuanya dibuat di Gallurio."
+      },
+        "signupIntro": "Daftar untuk menampilkan portfolio Gallurio Anda.",
+        "signup": {
+          "button": "Bagikan portfolio Anda",
+          "title": "Ingin membagikan portfolio Anda?",
+          "body": "Daftar atau masuk ke Gallurio untuk berbagi minat dan menampilkan karya Anda di Discover.",
+          "action": "Daftar",
+          "existingAccount": "Sudah punya akun?",
+          "login": "Masuk"
+        },
+        "reportForm": {
+          "open": "Laporkan listing ini",
+          "heading": "Laporkan listing",
+          "title": "Judul",
+          "email": "Email Anda",
+          "portfolio": "Portfolio",
+          "reason": "Alasan",
+          "submit": "Kirim laporan",
+          "sending": "Mengirim…",
+          "success": "Laporan Anda telah dikirim.",
+          "error": "Laporan tidak dapat dikirim. Coba lagi.",
+          "close": "Tutup"
+        },
+      "headline": "Jelajahi portofolio",
+      "intro": "Portofolio yang dibuat di Gallurio dan ditampilkan oleh pemiliknya. Buka satu untuk melihat lebih dekat, lalu kunjungi situs lengkapnya.",
+      "searchLabel": "Cari portofolio",
+      "searchPlaceholder": "Cari berdasarkan nama",
+      "filterLabel": "Filter berdasarkan kategori",
+      "all": "Semua",
+      "count": "{count, plural, other {# portofolio ditampilkan}}",
+      "loading": "Memuat portofolio",
+      "empty": {
+        "title": "Belum ada portofolio yang ditampilkan",
+        "body": "Pemilik yang memilih apakah portofolionya ditampilkan. Portofolio Anda bisa muncul di sini setelah Anda mengaktifkan “Tampilkan di Discover” di pengaturan portofolio.",
+        "cta": "Mulai"
+      },
+      "noResults": {
+        "title": "Tidak ada portofolio yang cocok",
+        "body": "Coba pencarian lain, atau hapus kategori.",
+        "clear": "Hapus filter"
+      },
+      "loadMore": "Muat portofolio lainnya",
+      "loadingMore": "Memuat…",
+      "end": "Hanya itu yang ditampilkan sejauh ini.",
+      "error": {
+        "list": "Portofolio tidak dapat dimuat.",
+        "retry": "Coba lagi",
+        "detail": "Portofolio ini tidak dapat dibuka."
+      },
+      "modal": {
+        "infoTabs": "Informasi portofolio",
+        "creatorTab": "Kreator",
+        "imageTab": "Gambar",
+        "noImageMetadata": "Tidak ada detail untuk gambar ini.",
+        "imageDate": "Tanggal",
+        "imageLocation": "Lokasi",
+        "imageClient": "Klien",
+        "imageTags": "Tag",
+        "close": "Tutup",
+        "photos": "Gambar portofolio",
+        "previous": "Gambar sebelumnya",
+        "next": "Gambar berikutnya",
+        "counter": "{current} / {total}",
+        "thumb": "Tampilkan gambar {n} dari {total}",
+        "visit": "Kunjungi portofolio",
+        "copy": "Salin tautan",
+        "copied": "Tautan disalin",
+        "report": "Laporkan daftar ini"
+      },
+      "cta": {
+        "title": "Punya portofolio Gallurio?",
+        "body": "Aktifkan “Tampilkan di Discover” di pengaturan portofolio Anda agar muncul di sini. Anda yang memilih gambar sampul dan deskripsi satu baris. Matikan kapan saja.",
+        "button": "Mulai"
+      },
+      "banner": {
+        "title": "Portofolio yang dibuat di Gallurio",
+        "body": "Lihat bagaimana fotografer, perencana acara, penata gaya, dan studio menampilkan karya mereka. Setiap portofolio di sini didaftarkan oleh pemiliknya sendiri.",
+        "cta": "Jelajahi portofolio",
+        "pause": "Jeda pengguliran",
+        "resume": "Lanjutkan pengguliran"
+      }
+    },
     "nav": {
+      "discover": "Discover",
       "pricing": "Harga",
       "portfolioMaker": "Portfolio Builder",
       "bookDemo": "Jadwalkan Demo",
@@ -1921,6 +2008,17 @@
         "noindexSection": "Visibilitas pencarian",
         "noindexLabel": "Sembunyikan dari mesin pencari",
         "noindexHint": "Jauhkan portofolio ini dari hasil pencarian Google. Cocok untuk draf atau peluncuran lunak. Tautan langsung Anda tetap berfungsi.",
+        "discoverLabel": "Tampilkan di Discover",
+        "discoverHint": "Tampilkan portofolio Anda yang sudah dipublikasikan di halaman Discover Gallurio.",
+        "discoverNoindexNote": "Disembunyikan dari Discover selama visibilitas pencarian dimatikan.",
+        "discoverConfirm": {
+          "listTitle": "Tampilkan portofolio Anda di Discover?",
+          "listBody": "Portofolio Anda akan muncul di halaman Discover Gallurio, tempat siapa pun dapat menjelajahinya.",
+          "unlistTitle": "Hapus portofolio Anda dari Discover?",
+          "unlistBody": "Portofolio Anda tidak akan lagi muncul di halaman Discover. Halaman publik Anda tetap aktif.",
+          "confirm": "Konfirmasi",
+          "cancel": "Batal"
+        },
         "publishChanges": "Terbitkan perubahan",
         "publishingChanges": "Menerbitkan…",
         "publishChangesSuccessToast": "Perubahan telah diterbitkan ke halaman publik Anda.",
@@ -2599,7 +2697,14 @@
           "slugTaken": "Sudah dipakai",
           "slugInvalid": "Format tidak valid",
           "qrCodeAlt": "Kode QR yang mengarah ke portofolio Anda",
-          "downloadQr": "Unduh kode QR"
+          "downloadQr": "Unduh kode QR",
+          "discoverLabel": "Tampilkan di Discover",
+          "discoverWarnListTitle": "Portofolio Anda akan ditampilkan di Discover",
+          "discoverWarnListBody": "Siapa pun yang menjelajahi halaman Discover Gallurio akan dapat menemukannya.",
+          "discoverWarnUnlistTitle": "Portofolio Anda akan dihapus dari Discover",
+          "discoverWarnUnlistBody": "Portofolio tetap tayang di tautan publiknya, tetapi tidak lagi muncul di halaman Discover.",
+          "confirmAndList": "Terbitkan dan tampilkan di Discover",
+          "confirmAndUnlist": "Terbitkan dan hapus dari Discover"
         },
         "themeDialog": {
           "title": "Tema & merek"

@@ -3,6 +3,19 @@
 All notable changes to this project are documented in this file.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [1.7.2] - 2026-12-06
+
+### Added
+- Discover showcases opted-in public portfolios with category filters, search, portfolio previews, shareable links, and reporting. A marketing banner highlights available listings.
+- Owners can choose whether to list a published portfolio in public-page settings or when publishing, with confirmation for changes to a live listing.
+
+### Changed
+- The marketing navigation includes Discover, and the portfolio media picker and collection previews have updated editor flows.
+
+### Fixed
+- Signed-out browser history no longer restores protected app pages after sign-out.
+- Discover limits public directory reads and only exposes eligible listings and workspace-owned, rendered images.
+
 ## [1.7.1] - 2026-11-02
 
 ### Changed

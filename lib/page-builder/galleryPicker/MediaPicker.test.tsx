@@ -606,6 +606,20 @@ describe("MediaPicker", () => {
       expect(await screen.findByText("Add photo details")).toBeTruthy();
     });
 
+    it("replaces the selected collection when another is chosen in single-selection mode", async () => {
+      const selection: MediaPickerCollectionSelection[] = [
+        { id: "col1", name: "Weddings", coverPublicId: "pid-col1", itemCount: 3 },
+      ];
+      const onChange = vi.fn();
+      renderWithProviders(
+        <MediaPicker mode="collections" max={1} value={selection} onChange={onChange} open onOpenChange={vi.fn()} />
+      );
+      fireEvent.click(await screen.findByRole("button", { name: /^portraits$/i }));
+      expect(onChange).toHaveBeenCalledWith([
+        { id: "col2", name: "Portraits", coverPublicId: "pid-col2", itemCount: 5 },
+      ]);
+    });
+
     it("uses a checkmark and hides reorder status when only one collection can be linked", async () => {
       const selection: MediaPickerCollectionSelection[] = [
         { id: "col1", name: "Weddings", coverPublicId: "pid-col1", itemCount: 3 },

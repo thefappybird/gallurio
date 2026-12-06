@@ -67,6 +67,7 @@ describe("marketing client message coverage", () => {
       path.resolve(__dirname, "../../../components/app/locale-switcher.tsx"),
       path.resolve(__dirname, "../../../components/app/billed-as-note.tsx"),
       path.resolve(__dirname, "../../../components/app/beta-plan-card.tsx"),
+      path.resolve(__dirname, "../../../components/ui/dialog.tsx"),
     ];
 
     function collectTsxFiles(dir: string): string[] {

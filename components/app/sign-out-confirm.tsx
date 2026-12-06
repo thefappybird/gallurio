@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/lib/auth/signOut";
+import { markSignOutPending } from "./auth-history-guard";
 
 /**
  * Confirmation dialog shown before signing out. Controlled by the caller so it
@@ -51,6 +52,7 @@ export function SignOutConfirmDialog({
             {t("logOutConfirmCancel")}
           </Button>
           <form
+            onSubmit={markSignOutPending}
             action={() => startTransition(() => signOutAction())}
             className="contents"
           >

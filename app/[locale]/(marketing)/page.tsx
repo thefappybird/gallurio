@@ -14,6 +14,7 @@ import { PricingTeaser } from "./_components/pricing-teaser";
 import { MarketingReveal } from "./_components/marketing-reveal";
 import { VocabularyShowcase } from "./_components/vocabulary-showcase";
 import { ThemedShot } from "./_components/themed-shot";
+import { DiscoverBanner } from "./_components/discover-banner";
 
 // Static page: no session/DB/headers reads, so Next can serve it from cache.
 // Prerendered at build time with the CI env (BETA_TESTER_ENABLED unset there),
@@ -294,6 +295,8 @@ export default async function Home({ params }: Props) {
           deck of pages rather than split image/copy rows. Order follows the
           natural narrative: publish -> capture the inquiry -> manage
           everything after -> bring on the team. */}
+      <DiscoverBanner />
+
       {panels.map((panel, index) => (
         <div key={panel.image}>
           <PanelSection panel={panel} index={index} />

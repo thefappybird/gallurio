@@ -8,6 +8,7 @@ import { SignOutLink } from "@/components/app/sign-out-link";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { LocaleSwitcher } from "@/components/app/locale-switcher";
 import { AmbientBackground } from "@/components/app/ambient-background";
+import { AuthHistoryGuard } from "@/components/app/auth-history-guard";
 
 export default async function OnboardingLayout({
   children,
@@ -25,6 +26,7 @@ export default async function OnboardingLayout({
     // Full request-locale catalog (see lib/i18n/clientMessages.ts) with the
     // standard vocabulary preset applied so `app.*` %tokens% never leak.
     <NextIntlClientProvider messages={messages}>
+      <AuthHistoryGuard />
       <div className="relative flex h-dvh max-h-dvh flex-col overflow-hidden overscroll-none bg-onboarding-bg">
         <AmbientBackground />
         {/* Header row: theme/locale controls opposite the escape hatch — lets a
