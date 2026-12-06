@@ -3,7 +3,7 @@
 All notable changes to this project are documented in this file.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [1.7.2] - 2026-12-06
 
 ### Added
 - Discover showcases opted-in public portfolios with category filters, search, portfolio previews, shareable links, and reporting. A marketing banner highlights available listings.
