@@ -943,7 +943,9 @@ describe("EditorShell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Contact Form" }));
     fireEvent.click(await screen.findByRole("button", { name: "Publish" }));
     // First publish: nothing is live yet, so no warning and the plain label.
-    fireEvent.click(await screen.findByRole("button", { name: "Publish now" }));
+    const confirmPublish = await screen.findByRole("button", { name: "Publish now" });
+    await waitFor(() => expect(confirmPublish).toBeEnabled());
+    fireEvent.click(confirmPublish);
     await waitFor(() =>
       expect(publishDraftAction).toHaveBeenCalledWith("d1", { listed: true }),
     );
