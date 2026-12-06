@@ -70,4 +70,15 @@ describe("UnsavedChangesDialog", () => {
     expect(alert).toHaveTextContent("A draft with this name already exists");
     expect(saveBtn).toBeDisabled();
   });
+
+  it("reserves space for the save indicator before and during saving", () => {
+    const props = { open: true, onSave: vi.fn(), onDiscard: vi.fn(), onCancel: vi.fn() };
+    const { rerender } = renderWithProviders(<UnsavedChangesDialog {...props} saving={false} />);
+    const save = screen.getByRole("button", { name: /save changes/i });
+    const indicator = save.querySelector("[data-save-indicator]");
+    expect(indicator).toHaveClass("invisible");
+    rerender(<UnsavedChangesDialog {...props} saving />);
+    expect(screen.getByRole("button", { name: /save changes/i })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button", { name: /save changes/i }).querySelector("[data-save-indicator]")).not.toHaveClass("invisible");
+  });
 });

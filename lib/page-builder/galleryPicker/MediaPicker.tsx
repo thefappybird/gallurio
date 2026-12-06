@@ -476,11 +476,13 @@ export function MediaPicker({ mode, value, onChange, onItemPicked, max, open, on
       return;
     }
     const cap = resolveCap(max);
+    const picked = { id: col.id, name: col.name, coverPublicId: col.coverPublicId, itemCount: col.itemCount };
+    if (cap === 1) {
+      onChange([picked]);
+      return;
+    }
     if (collectionSelection.length >= cap) return;
-    onChange([
-      ...collectionSelection,
-      { id: col.id, name: col.name, coverPublicId: col.coverPublicId, itemCount: col.itemCount },
-    ]);
+    onChange([...collectionSelection, picked]);
   }
 
   function reorderCollections(fromId: string, toId: string) {

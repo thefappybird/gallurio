@@ -1,6 +1,93 @@
 {
   "marketing": {
+    "discover": {
+      "metadata": {
+        "title": "Browse portfolios made on Gallurio",
+        "description": "Discover portfolios from photographers, planners, venues and other creative businesses, all built on Gallurio."
+      },
+        "signupIntro": "Sign up to show off your own Gallurio portfolio.",
+        "signup": {
+          "button": "Share your portfolio",
+          "title": "Want to share your own portfolio?",
+          "body": "Sign up or log in to Gallurio to share your passion and showcase your work on Discover.",
+          "action": "Sign up",
+          "existingAccount": "Already have an account?",
+          "login": "Log in"
+        },
+        "reportForm": {
+          "open": "Report this listing",
+          "heading": "Report a listing",
+          "title": "Title",
+          "email": "Your email",
+          "portfolio": "Portfolio",
+          "reason": "Reason",
+          "submit": "Send report",
+          "sending": "Sending…",
+          "success": "Your report has been sent.",
+          "error": "We could not send your report. Please try again.",
+          "close": "Close"
+        },
+      "headline": "Browse portfolios",
+      "intro": "Portfolios made on Gallurio, listed by their owners. Open one for a closer look, then visit the full site.",
+      "searchLabel": "Search portfolios",
+      "searchPlaceholder": "Search by name",
+      "filterLabel": "Filter by category",
+      "all": "All",
+      "count": "{count, plural, one {# portfolio shown} other {# portfolios shown}}",
+      "loading": "Loading portfolios",
+      "empty": {
+        "title": "No portfolios are listed yet",
+        "body": "Owners choose whether to list their portfolio. Yours can appear here once you turn on “List on Discover” in your portfolio settings.",
+        "cta": "Get started"
+      },
+      "noResults": {
+        "title": "No portfolios match",
+        "body": "Try a different search, or clear the category.",
+        "clear": "Clear filters"
+      },
+      "loadMore": "Load more portfolios",
+      "loadingMore": "Loading…",
+      "end": "That is everything listed so far.",
+      "error": {
+        "list": "Portfolios could not be loaded.",
+        "retry": "Try again",
+        "detail": "This portfolio could not be opened."
+      },
+      "modal": {
+        "infoTabs": "Portfolio information",
+        "creatorTab": "Creator",
+        "imageTab": "Image",
+        "noImageMetadata": "No details are available for this image.",
+        "imageDate": "Date",
+        "imageLocation": "Location",
+        "imageClient": "Client",
+        "imageTags": "Tags",
+        "close": "Close",
+        "photos": "Portfolio images",
+        "previous": "Previous image",
+        "next": "Next image",
+        "counter": "{current} / {total}",
+        "thumb": "Show image {n} of {total}",
+        "visit": "Visit portfolio",
+        "copy": "Copy link",
+        "copied": "Link copied",
+        "report": "Report this listing"
+      },
+      "cta": {
+        "title": "Have a Gallurio portfolio?",
+        "body": "Turn on “List on Discover” in your portfolio settings to appear here. You choose the cover image and the one-line description. Turn it off any time.",
+        "button": "Get started"
+      },
+      "banner": {
+        "title": "Portfolios built on Gallurio",
+        "body": "See how photographers, planners, stylists and studios present their work. Every portfolio here is listed by its owner.",
+        "cta": "Browse portfolios",
+        "pause": "Pause scrolling",
+        "resume": "Resume scrolling"
+      }
+    },
     "nav": {
+      "discover": "Discover",
       "pricing": "Pricing",
       "portfolioMaker": "Portfolio Builder",
       "bookDemo": "Book a Demo",
@@ -1921,6 +2008,17 @@
         "noindexSection": "Search visibility",
         "noindexLabel": "Hide from search engines",
         "noindexHint": "Keep this portfolio out of Google search results. Useful for drafts or soft launches. Your direct link still works.",
+        "discoverLabel": "List on Discover",
+        "discoverHint": "Show your published portfolio on the Gallurio Discover page.",
+        "discoverNoindexNote": "Hidden from Discover while search visibility is off.",
+        "discoverConfirm": {
+          "listTitle": "Show your portfolio on Discover?",
+          "listBody": "Your portfolio will appear on the Gallurio Discover page, where anyone can browse it.",
+          "unlistTitle": "Remove your portfolio from Discover?",
+          "unlistBody": "Your portfolio will no longer appear on the Discover page. Your public page stays live.",
+          "confirm": "Confirm",
+          "cancel": "Cancel"
+        },
         "publishChanges": "Publish changes",
         "publishingChanges": "Publishing…",
         "publishChangesSuccessToast": "Changes published to your public page.",
@@ -2599,7 +2697,14 @@
           "slugTaken": "Already taken",
           "slugInvalid": "Invalid format",
           "qrCodeAlt": "QR code linking to your portfolio",
-          "downloadQr": "Download QR"
+          "downloadQr": "Download QR",
+          "discoverLabel": "List on Discover",
+          "discoverWarnListTitle": "Your portfolio will be listed on Discover",
+          "discoverWarnListBody": "Anyone browsing the Gallurio Discover page will be able to find it.",
+          "discoverWarnUnlistTitle": "Your portfolio will be removed from Discover",
+          "discoverWarnUnlistBody": "It stays live at its public link, but no longer appears on the Discover page.",
+          "confirmAndList": "Publish and list on Discover",
+          "confirmAndUnlist": "Publish and remove from Discover"
         },
         "themeDialog": {
           "title": "Theme & brand"

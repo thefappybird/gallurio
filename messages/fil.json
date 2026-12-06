@@ -1,6 +1,93 @@
 {
   "marketing": {
+    "discover": {
+      "metadata": {
+        "title": "Mag-browse ng mga portfolio na gawa sa Gallurio",
+        "description": "Tuklasin ang mga portfolio ng mga photographer, planner, venue, at iba pang malikhaing negosyo, lahat ay gawa sa Gallurio."
+      },
+        "signupIntro": "Mag-sign up para ipakita ang sarili mong Gallurio portfolio.",
+        "signup": {
+          "button": "Ibahagi ang portfolio mo",
+          "title": "Gusto mo bang ibahagi ang portfolio mo?",
+          "body": "Mag-sign up o mag-log in sa Gallurio para ibahagi ang iyong passion at ipakita ang iyong gawa sa Discover.",
+          "action": "Mag-sign up",
+          "existingAccount": "May account ka na ba?",
+          "login": "Mag-log in"
+        },
+        "reportForm": {
+          "open": "I-report ang listing na ito",
+          "heading": "Mag-report ng listing",
+          "title": "Pamagat",
+          "email": "Email mo",
+          "portfolio": "Portfolio",
+          "reason": "Dahilan",
+          "submit": "Ipadala ang report",
+          "sending": "Ipinapadala…",
+          "success": "Naipadala na ang iyong report.",
+          "error": "Hindi naipadala ang report. Subukan muli.",
+          "close": "Isara"
+        },
+      "headline": "Mag-browse ng mga portfolio",
+      "intro": "Mga portfolio na gawa sa Gallurio at inilista ng kanilang mga may-ari. Buksan ang isa para sa mas malapitang tingin, saka bisitahin ang buong site.",
+      "searchLabel": "Maghanap ng mga portfolio",
+      "searchPlaceholder": "Maghanap ayon sa pangalan",
+      "filterLabel": "I-filter ayon sa kategorya",
+      "all": "Lahat",
+      "count": "{count, plural, one {# portfolio ang ipinapakita} other {# portfolio ang ipinapakita}}",
+      "loading": "Naglo-load ng mga portfolio",
+      "empty": {
+        "title": "Wala pang nakalistang portfolio",
+        "body": "Pinipili ng mga may-ari kung ililista ang kanilang portfolio. Lalabas ang sa iyo rito kapag in-on mo ang “I-list sa Discover” sa mga setting ng iyong portfolio.",
+        "cta": "Magsimula"
+      },
+      "noResults": {
+        "title": "Walang tumugmang portfolio",
+        "body": "Subukan ang ibang paghahanap, o i-clear ang kategorya.",
+        "clear": "I-clear ang mga filter"
+      },
+      "loadMore": "Magpakita pa ng mga portfolio",
+      "loadingMore": "Naglo-load…",
+      "end": "Iyan na ang lahat ng nakalista sa ngayon.",
+      "error": {
+        "list": "Hindi na-load ang mga portfolio.",
+        "retry": "Subukan muli",
+        "detail": "Hindi mabuksan ang portfolio na ito."
+      },
+      "modal": {
+        "infoTabs": "Impormasyon ng portfolio",
+        "creatorTab": "Creator",
+        "imageTab": "Larawan",
+        "noImageMetadata": "Walang available na detalye para sa larawang ito.",
+        "imageDate": "Petsa",
+        "imageLocation": "Lokasyon",
+        "imageClient": "Kliyente",
+        "imageTags": "Mga tag",
+        "close": "Isara",
+        "photos": "Mga larawan ng portfolio",
+        "previous": "Nakaraang larawan",
+        "next": "Susunod na larawan",
+        "counter": "{current} / {total}",
+        "thumb": "Ipakita ang larawan {n} sa {total}",
+        "visit": "Bisitahin ang portfolio",
+        "copy": "Kopyahin ang link",
+        "copied": "Nakopya ang link",
+        "report": "I-report ang listing na ito"
+      },
+      "cta": {
+        "title": "May Gallurio portfolio ka ba?",
+        "body": "I-on ang “I-list sa Discover” sa mga setting ng iyong portfolio para lumabas dito. Ikaw ang pipili ng cover image at ng isang-linyang paglalarawan. I-off ito anumang oras.",
+        "button": "Magsimula"
+      },
+      "banner": {
+        "title": "Mga portfolio na gawa sa Gallurio",
+        "body": "Tingnan kung paano ipinapakita ng mga photographer, planner, stylist at studio ang kanilang mga gawa. Bawat portfolio dito ay inilista mismo ng may-ari nito.",
+        "cta": "Mag-browse ng mga portfolio",
+        "pause": "I-pause ang pag-scroll",
+        "resume": "Ituloy ang pag-scroll"
+      }
+    },
     "nav": {
+      "discover": "Discover",
       "pricing": "Presyo",
       "portfolioMaker": "Portfolio Builder",
       "bookDemo": "Mag-book ng Demo",
@@ -1921,6 +2008,17 @@
         "noindexSection": "Kakikitaan sa paghahanap",
         "noindexLabel": "Itago mula sa mga search engine",
         "noindexHint": "Panatilihing wala sa mga resulta ng paghahanap ng Google ang portfolio na ito. Maganda para sa mga draft o soft launch. Ang iyong direktang link ay patuloy na gagana.",
+        "discoverLabel": "I-list sa Discover",
+        "discoverHint": "Ipakita ang iyong nai-publish na portfolio sa Discover page ng Gallurio.",
+        "discoverNoindexNote": "Nakatago sa Discover habang naka-off ang search visibility.",
+        "discoverConfirm": {
+          "listTitle": "Ipakita ang iyong portfolio sa Discover?",
+          "listBody": "Lalabas ang iyong portfolio sa Discover page ng Gallurio, kung saan maaari itong i-browse ng sinuman.",
+          "unlistTitle": "Alisin ang iyong portfolio sa Discover?",
+          "unlistBody": "Hindi na lalabas ang iyong portfolio sa Discover page. Mananatiling live ang iyong public page.",
+          "confirm": "Kumpirmahin",
+          "cancel": "Kanselahin"
+        },
         "publishChanges": "I-publish ang mga pagbabago",
         "publishingChanges": "Pina-publish…",
         "publishChangesSuccessToast": "Na-publish ang mga pagbabago sa iyong pampublikong pahina.",
@@ -2599,7 +2697,14 @@
           "slugTaken": "Nakuha na",
           "slugInvalid": "Hindi wastong format",
           "qrCodeAlt": "QR code papunta sa iyong portfolio",
-          "downloadQr": "I-download ang QR"
+          "downloadQr": "I-download ang QR",
+          "discoverLabel": "I-list sa Discover",
+          "discoverWarnListTitle": "Ililista ang iyong portfolio sa Discover",
+          "discoverWarnListBody": "Mahahanap ito ng sinumang nagba-browse sa Discover page ng Gallurio.",
+          "discoverWarnUnlistTitle": "Aalisin ang iyong portfolio sa Discover",
+          "discoverWarnUnlistBody": "Mananatili itong live sa pampublikong link nito, pero hindi na ito lalabas sa Discover page.",
+          "confirmAndList": "I-publish at i-list sa Discover",
+          "confirmAndUnlist": "I-publish at alisin sa Discover"
         },
         "themeDialog": {
           "title": "Tema at brand"
