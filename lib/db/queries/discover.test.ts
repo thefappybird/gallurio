@@ -298,6 +298,18 @@ describe("getDiscoverPortfolio", () => {
 });
 
 describe("getDiscoverPortfolio images", () => {
+  it("returns public image metadata without exposing a hidden client or unrelated fields", async () => {
+    const ws = await Workspace.create(makeListed("metadata", {
+      publicPage: { publishedAt: new Date(), data: { home: { root: {}, content: [gridOf(["photo"])] }, gallery: null } },
+    }));
+    await GalleryItem.create(item(ws._id, "photo", {
+      title: "A quiet day", caption: "Morning light", date: "2026-01-02", location: "Dubai",
+      client: "Private client", hideClient: true, tags: ["portrait"], meta: [{ label: "Camera", value: "Film" }],
+    }));
+    const image = (await getDiscoverPortfolio("metadata", NOW))!.images[0];
+    expect(image.metadata).toEqual({ title: "A quiet day", caption: "Morning light", date: "2026-01-02", location: "Dubai", client: "", tags: ["portrait"], meta: [{ label: "Camera", value: "Film" }] });
+    expect(JSON.stringify(image)).not.toContain("Private client");
+  });
   it("orders og image, then home then gallery refs; ignores unreferenced items", async () => {
     const ws = await Workspace.create(
       makeListed("imgs", {
@@ -321,7 +333,7 @@ describe("getDiscoverPortfolio images", () => {
 
     expect(detail?.images).toEqual([
       { url: "https://cdn.test/og.jpg", width: 1200, height: 630, alt: "" },
-      { url: "https://cdn.test/h1/w1600", width: 800, height: 600, alt: "Caption wins" },
+      { url: "https://cdn.test/h1/w1600", width: 800, height: 600, alt: "Caption wins", metadata: { title: "", caption: "Caption wins", date: "", location: "", client: "", tags: [], meta: [] } },
       { url: "https://cdn.test/g1/w1600", width: 400, height: 500, alt: "Alt only" },
     ]);
   });

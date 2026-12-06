@@ -225,9 +225,11 @@ export async function listDiscoverPortfolios(
   return { items: page.map(toCard), nextCursor };
 }
 
-export type DiscoverDetail = DiscoverCard & {
-  images: { url: string; width: number; height: number; alt: string }[];
+export type DiscoverImage = {
+  url: string; width: number; height: number; alt: string;
+  metadata?: { title: string; caption: string; date: string; location: string; client: string; tags: string[]; meta: { label: string; value: string }[] };
 };
+export type DiscoverDetail = DiscoverCard & { images: DiscoverImage[] };
 
 const MAX_DETAIL_IMAGES = 5;
 // Bounds the candidate refs / collection items we resolve; only 5 images are shown.
@@ -277,9 +279,16 @@ type ItemRow = {
   height?: number | null;
   caption?: string;
   altText?: string;
+  title?: string;
+  date?: string;
+  location?: string;
+  client?: string;
+  hideClient?: boolean;
+  tags?: string[];
+  meta?: { label: string; value: string }[];
 };
 
-const ITEM_FIELDS = { assetId: 1, collectionId: 1, width: 1, height: 1, caption: 1, altText: 1 } as const;
+const ITEM_FIELDS = { assetId: 1, collectionId: 1, width: 1, height: 1, caption: 1, altText: 1, title: 1, date: 1, location: 1, client: 1, hideClient: 1, tags: 1, meta: 1 } as const;
 
 export async function getDiscoverPortfolio(slug: string, now: Date = new Date()): Promise<DiscoverDetail | null> {
   const normalized = slug.trim().toLowerCase();
@@ -347,11 +356,18 @@ export async function getDiscoverPortfolio(slug: string, now: Date = new Date())
   const push = (publicId: string, it: ItemRow | undefined) => {
     if (!it || seen.has(publicId) || images.length >= MAX_DETAIL_IMAGES) return;
     seen.add(publicId);
+    const metadata = {
+      title: it.title || "", caption: it.caption || "", date: it.date || "", location: it.location || "",
+      client: it.hideClient === true ? "" : it.client || "", tags: (it.tags ?? []).filter((tag) => tag.trim()),
+      meta: (it.meta ?? []).filter(({ label, value }) => label?.trim() && value?.trim()).map(({ label, value }) => ({ label, value })),
+    };
+    const hasMetadata = Boolean(metadata.title || metadata.caption || metadata.date || metadata.location || metadata.client || metadata.tags.length || metadata.meta.length);
     images.push({
       url: imageDeliveryUrl(publicId, { width: 1600, fit: "scale-down" }),
       width: it.width || 4,
       height: it.height || 3,
       alt: it.caption || it.altText || "",
+      ...(hasMetadata ? { metadata } : {}),
     });
   };
   for (const ref of refs) {

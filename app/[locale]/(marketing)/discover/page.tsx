@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { buttonVariants } from "@/components/ui/button";
 import { getDiscoverPortfolio, listDiscoverPortfolios, type BusinessType } from "@/lib/db/queries/discover";
-import { Link } from "@/lib/i18n/navigation";
 import { marketingMetadata } from "@/lib/seo/metadata";
 import { BUSINESS_TYPE_VALUES } from "@/lib/validators/workspace";
-import { cn } from "@/lib/utils";
 import { DiscoverGrid } from "./_components/discover-grid";
+import { SignupDialog } from "./_components/signup-dialog";
 
 // Reads the live directory (filters + deep-linked modal come from searchParams).
 export const dynamic = "force-dynamic";
@@ -50,7 +48,7 @@ export default async function DiscoverPage({ params, searchParams }: Props) {
     <div className="mx-auto w-full max-w-7xl px-4 py-10 pb-16 text-start sm:px-6">
       <header>
         <h1 className="text-balance font-heading text-3xl font-bold tracking-tight sm:text-4xl">{t("headline")}</h1>
-        <p className="mt-2.5 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground">{t("intro")}</p>
+        <p className="mt-2.5 text-base leading-relaxed text-muted-foreground">{t("intro")} {t("signupIntro")}</p>
       </header>
 
       <div className="mt-7">
@@ -73,9 +71,7 @@ export default async function DiscoverPage({ params, searchParams }: Props) {
           </h2>
           <p className="mt-0.5 max-w-xl text-muted-foreground">{t("cta.body")}</p>
         </div>
-        <Link href="/sign-up" className={cn(buttonVariants({ variant: "brand" }), "h-10 px-4 text-sm font-semibold")}>
-          {t("cta.button")}
-        </Link>
+        <SignupDialog label={t("cta.button")} />
       </aside>
     </div>
   );

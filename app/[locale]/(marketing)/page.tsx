@@ -295,6 +295,8 @@ export default async function Home({ params }: Props) {
           deck of pages rather than split image/copy rows. Order follows the
           natural narrative: publish -> capture the inquiry -> manage
           everything after -> bring on the team. */}
+      <DiscoverBanner />
+
       {panels.map((panel, index) => (
         <div key={panel.image}>
           <PanelSection panel={panel} index={index} />
@@ -346,9 +348,6 @@ export default async function Home({ params }: Props) {
           </div>
         </div>
       </section>
-
-      {/* Discover — client island; renders nothing until >= 8 portfolios are listed. */}
-      <DiscoverBanner />
 
       {/* Manifesto — the mid-page brand-teal moment. */}
       <section className="border-t border-border bg-brand px-4 py-20 text-center text-brand-foreground sm:px-6 sm:py-28">

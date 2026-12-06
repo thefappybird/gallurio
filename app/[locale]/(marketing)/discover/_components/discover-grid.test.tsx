@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { enMessages } from "@/test-utils/render";
+import { MARKETING_CLIENT_MESSAGE_KEYS, pickMessages } from "@/lib/i18n/clientMessages";
 import { renderWithProviders } from "@/test-utils/render";
 import type { DiscoverCard } from "@/lib/db/queries/discover";
 
@@ -39,7 +42,14 @@ describe("DiscoverGrid", () => {
     const fetchMock = vi.fn(async () => ({ ok: true, json: async () => detail }));
     vi.stubGlobal("fetch", fetchMock);
     try {
-      renderWithProviders(<DiscoverGrid {...base} />);
+      render(
+        <NextIntlClientProvider locale="en" messages={pickMessages(enMessages, MARKETING_CLIENT_MESSAGE_KEYS)} onError={(error) => { throw error; }}>
+          <DiscoverGrid {...base} />
+        </NextIntlClientProvider>,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Share your portfolio" }));
+      expect(screen.getByRole("dialog", { name: "Want to share your own portfolio?" })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
       fireEvent.click(screen.getByRole("link", { name: /Alpha Studio/ }));
 
       expect(await screen.findByRole("heading", { name: "Alpha Studio" })).toBeInTheDocument();
@@ -111,7 +121,8 @@ describe("DiscoverGrid", () => {
   it("shows the empty state when nothing is listed and no-results (with Clear filters) when a filter matches nothing", () => {
     const { unmount } = renderWithProviders(<DiscoverGrid {...base} initialItems={[]} />);
     expect(screen.getByText("No portfolios are listed yet")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/sign-up");
+    fireEvent.click(screen.getByRole("button", { name: "Get started" }));
+    expect(screen.getByRole("dialog", { name: "Want to share your own portfolio?" })).toBeInTheDocument();
     expect(screen.queryByText("No portfolios match")).toBeNull();
     unmount();
 

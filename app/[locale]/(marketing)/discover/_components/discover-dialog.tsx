@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, ChevronLeft, ChevronRight, Copy, ExternalLink, Flag, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Copy, ExternalLink, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { DiscoverDetail } from "@/lib/db/queries/discover";
-import { SUPPORT_EMAIL } from "@/lib/email/brand";
+import type { DiscoverDetail, DiscoverImage } from "@/lib/db/queries/discover";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
+import { ReportDialog } from "./report-dialog";
 import { categoryLine } from "@/lib/discover/labels";
 import { portfolioPublicUrl } from "@/lib/portfolio/publicUrl";
 import { SEO_DEFAULT_KEYS } from "@/lib/portfolio/seoDefaults";
@@ -18,7 +19,7 @@ type Props = {
   onOpenChange: (open: boolean) => void;
 };
 
-function Info({ detail }: { detail: DiscoverDetail }) {
+function Info({ detail, image }: { detail: DiscoverDetail; image: DiscoverImage | undefined }) {
   const locale = useLocale();
   const t = useTranslations("marketing.discover.modal");
   const tCategory = useTranslations("publicPage.seoDefaults");
@@ -51,8 +52,19 @@ function Info({ detail }: { detail: DiscoverDetail }) {
         <h2 id="discover-dialog-name" className="pe-12 text-balance text-2xl font-bold leading-tight tracking-tight">
           {detail.name}
         </h2>
-        {line ? <p className="mt-1.5 text-muted-foreground">{line}</p> : null}
-        <p className="mt-5 max-w-[42ch] text-pretty leading-relaxed">{pitch}</p>
+        <Tabs defaultValue="creator" className="mt-4 gap-4">
+          <TabsList aria-label={t("infoTabs")}>
+            <TabsTab value="creator">{t("creatorTab")}</TabsTab>
+            <TabsTab value="image">{t("imageTab")}</TabsTab>
+          </TabsList>
+          <TabsPanel value="creator" className="gap-3">
+            {line ? <p className="text-muted-foreground">{line}</p> : null}
+            <p className="max-w-[42ch] text-pretty leading-relaxed">{pitch}</p>
+          </TabsPanel>
+          <TabsPanel value="image" className="gap-3">
+            {image?.metadata ? <ImageMetadata metadata={image.metadata} /> : <p className="text-muted-foreground">{t("noImageMetadata")}</p>}
+          </TabsPanel>
+        </Tabs>
       </div>
       <div className="grid gap-3 border-t border-border bg-card px-5 pt-3 pb-4 max-[720px]:sticky max-[720px]:bottom-0 min-[721px]:px-8 min-[721px]:pb-5">
         <div className="grid grid-cols-[1fr_auto] gap-2">
@@ -70,25 +82,35 @@ function Info({ detail }: { detail: DiscoverDetail }) {
             <span aria-live="polite">{copied ? t("copied") : t("copy")}</span>
           </Button>
         </div>
-        <a
-          href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Discover report: ${detail.slug}`)}`}
-          className="inline-flex items-center gap-1.5 justify-self-start rounded-[var(--radius)] py-1 text-[0.8125rem] text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Flag aria-hidden="true" className="size-3.5" />
-          {t("report")}
-        </a>
+        <ReportDialog slug={detail.slug} name={detail.name} />
       </div>
     </div>
   );
 }
 
-type Slide = { url: string; width: number; height: number; alt: string };
+function ImageMetadata({ metadata }: { metadata: NonNullable<DiscoverImage["metadata"]> }) {
+  const t = useTranslations("marketing.discover.modal");
+  const rows = [
+    [t("imageDate"), metadata.date],
+    [t("imageLocation"), metadata.location], [t("imageClient"), metadata.client],
+    ...metadata.meta.map(({ label, value }) => [label, value]),
+    [t("imageTags"), metadata.tags.join(", ")],
+  ].filter(([, value]) => value?.trim());
+  return <>
+    {metadata.title ? <h3 className="text-lg font-semibold leading-snug">{metadata.title}</h3> : null}
+    {metadata.caption ? <p className="whitespace-pre-wrap leading-relaxed">{metadata.caption}</p> : null}
+    <dl className="grid gap-3">{rows.map(([label, value], index) => <div key={`${label}-${index}`}>
+      <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
+      <dd className="break-words">{value}</dd>
+    </div>)}</dl>
+  </>;
+}
 
 function Carousel({ detail, index, onIndex }: { detail: DiscoverDetail; index: number; onIndex: (i: number) => void }) {
   const t = useTranslations("marketing.discover.modal");
   const locale = useLocale();
   const tCategory = useTranslations("publicPage.seoDefaults");
-  const slides: Slide[] = detail.images.length ? detail.images : detail.cover ? [{ ...detail.cover, alt: "" }] : [];
+  const slides: DiscoverImage[] = detail.images.length ? detail.images : detail.cover ? [{ ...detail.cover, alt: "" }] : [];
   const many = slides.length > 1;
   const current = slides[index];
   const nav =
@@ -202,6 +224,7 @@ function Body({ detail, onClose }: { detail: DiscoverDetail; onClose: () => void
   const go = (i: number) => setIndex(((i % count) + count) % count);
 
   function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if ((event.target as HTMLElement).closest('[role="tablist"]')) return;
     if (count < 2 || (event.key !== "ArrowRight" && event.key !== "ArrowLeft")) return;
     event.preventDefault();
     // Arrows follow the reading direction: under RTL, "next" sits on the left.
@@ -224,7 +247,7 @@ function Body({ detail, onClose }: { detail: DiscoverDetail; onClose: () => void
         <X aria-hidden="true" className="size-4" />
       </button>
       <Carousel detail={detail} index={index} onIndex={go} />
-      <Info detail={detail} />
+      <Info detail={detail} image={detail.images[index]} />
     </div>
   );
 }

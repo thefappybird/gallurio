@@ -4,13 +4,12 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Link } from "@/lib/i18n/navigation";
+import { Button } from "@/components/ui/button";
 import { collectGoogleFontFamilies } from "@/lib/page-builder/fonts";
 import { GoogleFontLinks } from "@/lib/page-builder/GoogleFontLinks";
-import { cn } from "@/lib/utils";
 import type { BusinessType, DiscoverCard, DiscoverDetail } from "@/lib/db/queries/discover";
 import { DiscoverDialog } from "./discover-dialog";
+import { SignupDialog } from "./signup-dialog";
 import { DiscoverTile } from "./discover-tile";
 
 type Props = {
@@ -170,7 +169,8 @@ export function DiscoverGrid({ initialItems, initialCursor, initialCategory, ini
     <div>
       <GoogleFontLinks families={googleFamilies} />
       <div className="grid gap-4 border-b border-border pb-4">
-        <div className="relative max-w-sm">
+        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full max-w-sm">
           <label htmlFor="discover-search" className="sr-only">
             {t("searchLabel")}
           </label>
@@ -184,6 +184,8 @@ export function DiscoverGrid({ initialItems, initialCursor, initialCategory, ini
             autoComplete="off"
             className="h-10 w-full rounded-[var(--radius)] border border-border bg-card ps-9 pe-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
           />
+        </div>
+        <SignupDialog />
         </div>
         <div role="group" aria-label={t("filterLabel")} className="-mx-4 flex gap-2 overflow-x-auto px-4 min-[760px]:mx-0 min-[760px]:flex-wrap min-[760px]:px-0">
           <button type="button" aria-pressed={category === null} onClick={() => pick(null)} className={chip}>
@@ -225,9 +227,7 @@ export function DiscoverGrid({ initialItems, initialCursor, initialCategory, ini
                 {t("noResults.clear")}
               </Button>
             ) : (
-              <Link href="/sign-up" className={cn(buttonVariants({ variant: "brand" }), "mt-3 h-10 px-4 text-sm font-semibold")}>
-                {t("empty.cta")}
-              </Link>
+              <SignupDialog label={t("empty.cta")} />
             )}
           </div>
         ) : (

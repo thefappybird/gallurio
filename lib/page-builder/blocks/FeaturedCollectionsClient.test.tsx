@@ -149,6 +149,12 @@ describe("FeaturedCollectionsClient", () => {
   });
 
   describe("grid layout", () => {
+    it("keeps a single collection tile full width when responsive page variables are set", () => {
+      const { container } = render(<FeaturedCollectionsClient {...baseProps} columns={1} />);
+      const grid = container.querySelector(".pf-featured-grid") as HTMLElement;
+      expect(grid.style.gridTemplateColumns).toBe("minmax(0, 1fr)");
+    });
+
     it.each([2, 3, 4] as const)("columns=%i sets responsive gridColsVar on the grid", (cols) => {
       const { container } = render(
         <FeaturedCollectionsClient {...baseProps} columns={cols} />

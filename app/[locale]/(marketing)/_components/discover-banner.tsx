@@ -64,12 +64,11 @@ export function DiscoverBanner() {
   if (!items || items.length < MIN_ITEMS) return null;
 
   return (
-    <section aria-labelledby="discover-banner-title" className="border-t border-border px-4 py-12 sm:px-6 sm:py-16">
+    <section data-paused={paused ? "" : undefined} aria-labelledby="discover-banner-title" className="dsc-banner relative overflow-hidden border-t border-border bg-foreground text-background">
       {/* Brand tiles may use a Google heading font (runtime data, so a <link>, not next/font). */}
       <GoogleFontLinks families={collectGoogleFontFamilies(items.map((card) => card.brand.headingFont))} />
       <div
-        data-paused={paused ? "" : undefined}
-        className="dsc-banner relative mx-auto grid max-w-6xl overflow-hidden rounded-[var(--radius-surface)] bg-foreground text-background ring-1 ring-inset ring-background/15 min-[821px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+        className="relative mx-auto grid max-w-6xl min-[821px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
       >
         <div className="relative z-10 max-w-lg self-center p-6 pb-5 text-start min-[821px]:p-12">
           <h2 id="discover-banner-title" className="text-balance font-heading text-2xl font-bold tracking-tight sm:text-3xl">

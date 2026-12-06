@@ -5,6 +5,28 @@
         "title": "Jelajahi portofolio yang dibuat di Gallurio",
         "description": "Temukan portofolio fotografer, perencana acara, tempat acara, dan bisnis kreatif lainnya, semuanya dibuat di Gallurio."
       },
+        "signupIntro": "Daftar untuk menampilkan portfolio Gallurio Anda.",
+        "signup": {
+          "button": "Bagikan portfolio Anda",
+          "title": "Ingin membagikan portfolio Anda?",
+          "body": "Daftar atau masuk ke Gallurio untuk berbagi minat dan menampilkan karya Anda di Discover.",
+          "action": "Daftar",
+          "existingAccount": "Sudah punya akun?",
+          "login": "Masuk"
+        },
+        "reportForm": {
+          "open": "Laporkan listing ini",
+          "heading": "Laporkan listing",
+          "title": "Judul",
+          "email": "Email Anda",
+          "portfolio": "Portfolio",
+          "reason": "Alasan",
+          "submit": "Kirim laporan",
+          "sending": "Mengirim…",
+          "success": "Laporan Anda telah dikirim.",
+          "error": "Laporan tidak dapat dikirim. Coba lagi.",
+          "close": "Tutup"
+        },
       "headline": "Jelajahi portofolio",
       "intro": "Portofolio yang dibuat di Gallurio dan ditampilkan oleh pemiliknya. Buka satu untuk melihat lebih dekat, lalu kunjungi situs lengkapnya.",
       "searchLabel": "Cari portofolio",
@@ -32,6 +54,14 @@
         "detail": "Portofolio ini tidak dapat dibuka."
       },
       "modal": {
+        "infoTabs": "Informasi portofolio",
+        "creatorTab": "Kreator",
+        "imageTab": "Gambar",
+        "noImageMetadata": "Tidak ada detail untuk gambar ini.",
+        "imageDate": "Tanggal",
+        "imageLocation": "Lokasi",
+        "imageClient": "Klien",
+        "imageTags": "Tag",
         "close": "Tutup",
         "photos": "Gambar portofolio",
         "previous": "Gambar sebelumnya",

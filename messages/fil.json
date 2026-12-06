@@ -5,6 +5,28 @@
         "title": "Mag-browse ng mga portfolio na gawa sa Gallurio",
         "description": "Tuklasin ang mga portfolio ng mga photographer, planner, venue, at iba pang malikhaing negosyo, lahat ay gawa sa Gallurio."
       },
+        "signupIntro": "Mag-sign up para ipakita ang sarili mong Gallurio portfolio.",
+        "signup": {
+          "button": "Ibahagi ang portfolio mo",
+          "title": "Gusto mo bang ibahagi ang portfolio mo?",
+          "body": "Mag-sign up o mag-log in sa Gallurio para ibahagi ang iyong passion at ipakita ang iyong gawa sa Discover.",
+          "action": "Mag-sign up",
+          "existingAccount": "May account ka na ba?",
+          "login": "Mag-log in"
+        },
+        "reportForm": {
+          "open": "I-report ang listing na ito",
+          "heading": "Mag-report ng listing",
+          "title": "Pamagat",
+          "email": "Email mo",
+          "portfolio": "Portfolio",
+          "reason": "Dahilan",
+          "submit": "Ipadala ang report",
+          "sending": "Ipinapadala…",
+          "success": "Naipadala na ang iyong report.",
+          "error": "Hindi naipadala ang report. Subukan muli.",
+          "close": "Isara"
+        },
       "headline": "Mag-browse ng mga portfolio",
       "intro": "Mga portfolio na gawa sa Gallurio at inilista ng kanilang mga may-ari. Buksan ang isa para sa mas malapitang tingin, saka bisitahin ang buong site.",
       "searchLabel": "Maghanap ng mga portfolio",
@@ -32,6 +54,14 @@
         "detail": "Hindi mabuksan ang portfolio na ito."
       },
       "modal": {
+        "infoTabs": "Impormasyon ng portfolio",
+        "creatorTab": "Creator",
+        "imageTab": "Larawan",
+        "noImageMetadata": "Walang available na detalye para sa larawang ito.",
+        "imageDate": "Petsa",
+        "imageLocation": "Lokasyon",
+        "imageClient": "Kliyente",
+        "imageTags": "Mga tag",
         "close": "Isara",
         "photos": "Mga larawan ng portfolio",
         "previous": "Nakaraang larawan",

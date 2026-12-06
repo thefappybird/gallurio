@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { renderWithProviders } from "@/test-utils/render";
 import type { DiscoverCard, DiscoverDetail } from "@/lib/db/queries/discover";
 
@@ -45,6 +45,14 @@ beforeEach(() => {
 });
 
 describe("Discover page", () => {
+  it("opens the account prompt from the get started callout", async () => {
+    await render({});
+    fireEvent.click(screen.getByRole("button", { name: "marketing.discover:cta.button" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Want to share your own portfolio?" }));
+    expect(dialog.getByRole("link", { name: "Sign up" })).toHaveAttribute("href", "/sign-up");
+    expect(dialog.getByText("Already have an account?")).toBeInTheDocument();
+    expect(dialog.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/sign-in");
+  });
   it("renders the grid and no dialog for an unknown ?p=", async () => {
     getDiscoverPortfolio.mockResolvedValue(null);
     const { container } = await render({ p: "unknown" });

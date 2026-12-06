@@ -5,6 +5,28 @@
         "title": "Browse portfolios made on Gallurio",
         "description": "Discover portfolios from photographers, planners, venues and other creative businesses, all built on Gallurio."
       },
+        "signupIntro": "Sign up to show off your own Gallurio portfolio.",
+        "signup": {
+          "button": "Share your portfolio",
+          "title": "Want to share your own portfolio?",
+          "body": "Sign up or log in to Gallurio to share your passion and showcase your work on Discover.",
+          "action": "Sign up",
+          "existingAccount": "Already have an account?",
+          "login": "Log in"
+        },
+        "reportForm": {
+          "open": "Report this listing",
+          "heading": "Report a listing",
+          "title": "Title",
+          "email": "Your email",
+          "portfolio": "Portfolio",
+          "reason": "Reason",
+          "submit": "Send report",
+          "sending": "Sending…",
+          "success": "Your report has been sent.",
+          "error": "We could not send your report. Please try again.",
+          "close": "Close"
+        },
       "headline": "Browse portfolios",
       "intro": "Portfolios made on Gallurio, listed by their owners. Open one for a closer look, then visit the full site.",
       "searchLabel": "Search portfolios",
@@ -32,6 +54,14 @@
         "detail": "This portfolio could not be opened."
       },
       "modal": {
+        "infoTabs": "Portfolio information",
+        "creatorTab": "Creator",
+        "imageTab": "Image",
+        "noImageMetadata": "No details are available for this image.",
+        "imageDate": "Date",
+        "imageLocation": "Location",
+        "imageClient": "Client",
+        "imageTags": "Tags",
         "close": "Close",
         "photos": "Portfolio images",
         "previous": "Previous image",

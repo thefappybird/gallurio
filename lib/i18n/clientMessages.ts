@@ -81,6 +81,7 @@ export const ROOT_CLIENT_MESSAGE_KEYS: readonly string[] = [];
 // copy (~19 KB) is server-rendered on /terms and /privacy and must never ship
 // to the client bundle.
 export const MARKETING_CLIENT_MESSAGE_KEYS: readonly string[] = [
+  "common.close",
   "marketing.nav",
   "marketing.discover",
   "publicPage.seoDefaults",
