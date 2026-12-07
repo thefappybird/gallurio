@@ -131,7 +131,9 @@ export function FeaturedCollectionsClient({
         className="pf-featured-grid"
         style={{
           display: "grid",
-          gridTemplateColumns: gridColsVar(`repeat(${columns}, 1fr)`),
+          // A single CollectionCard must not inherit the page's tablet rule,
+          // which otherwise turns its one tile into a half-width grid item.
+          gridTemplateColumns: columns === 1 ? "minmax(0, 1fr)" : gridColsVar(`repeat(${columns}, 1fr)`),
           gap: "1.5rem",
         }}
       >

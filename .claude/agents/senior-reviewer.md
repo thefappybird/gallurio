@@ -100,7 +100,7 @@ Final report, concise, in this order:
    checks (code traces) performed.
 3. **Unverified areas** — anything not tested and why.
 4. **Final verdict** — APPROVE, APPROVE WITH NON-BLOCKING ISSUES, REQUEST
-   CHANGES, or INCONCLUSIVE.
+   CHANGES, or INCONCLUSIVE, IF there is an open PR, you will comment your findings there.
 
 If nothing survives scrutiny, say so plainly and list what you checked so the
 absence of findings is verifiable.

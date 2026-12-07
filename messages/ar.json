@@ -1,6 +1,93 @@
 {
   "marketing": {
+    "discover": {
+      "metadata": {
+        "title": "تصفّح المعارض المصنوعة على Gallurio",
+        "description": "اكتشف معارض أعمال المصورين ومنظمي الفعاليات وأماكن المناسبات وغيرها من الأعمال الإبداعية، وكلها مبنية على Gallurio."
+      },
+        "signupIntro": "سجّل لعرض معرض أعمالك على Gallurio.",
+        "signup": {
+          "button": "شارك معرض أعمالك",
+          "title": "هل تريد مشاركة معرض أعمالك؟",
+          "body": "أنشئ حسابًا أو سجّل الدخول إلى Gallurio لمشاركة شغفك وعرض أعمالك على Discover.",
+          "action": "أنشئ حسابًا",
+          "existingAccount": "هل لديك حساب بالفعل؟",
+          "login": "تسجيل الدخول"
+        },
+        "reportForm": {
+          "open": "الإبلاغ عن هذا المعرض",
+          "heading": "الإبلاغ عن معرض",
+          "title": "العنوان",
+          "email": "بريدك الإلكتروني",
+          "portfolio": "معرض الأعمال",
+          "reason": "السبب",
+          "submit": "إرسال البلاغ",
+          "sending": "جارٍ الإرسال…",
+          "success": "تم إرسال بلاغك.",
+          "error": "تعذر إرسال البلاغ. حاول مجددًا.",
+          "close": "إغلاق"
+        },
+      "headline": "تصفّح المعارض",
+      "intro": "معارض أعمال مصنوعة على Gallurio ويعرضها أصحابها. افتح أحدها لإلقاء نظرة أقرب، ثم زر الموقع الكامل.",
+      "searchLabel": "ابحث في المعارض",
+      "searchPlaceholder": "ابحث بالاسم",
+      "filterLabel": "تصفية حسب الفئة",
+      "all": "الكل",
+      "count": "{count, plural, zero {لا توجد معارض معروضة} one {معرض واحد معروض} two {معرضان معروضان} few {# معارض معروضة} many {# معرضًا معروضًا} other {# معرض معروض}}",
+      "loading": "جارٍ تحميل المعارض",
+      "empty": {
+        "title": "لا توجد معارض مدرجة بعد",
+        "body": "يختار أصحاب المعارض ما إذا كانوا يريدون إدراج معرضهم. سيظهر معرضك هنا عند تفعيل «إدراج في Discover» في إعدادات معرضك.",
+        "cta": "ابدأ الآن"
+      },
+      "noResults": {
+        "title": "لا توجد معارض مطابقة",
+        "body": "جرّب بحثًا مختلفًا، أو امسح الفئة.",
+        "clear": "مسح عوامل التصفية"
+      },
+      "loadMore": "تحميل المزيد من المعارض",
+      "loadingMore": "جارٍ التحميل…",
+      "end": "هذا كل ما هو مدرج حتى الآن.",
+      "error": {
+        "list": "تعذّر تحميل المعارض.",
+        "retry": "حاول مرة أخرى",
+        "detail": "تعذّر فتح هذا المعرض."
+      },
+      "modal": {
+        "infoTabs": "معلومات المعرض",
+        "creatorTab": "المبدع",
+        "imageTab": "الصورة",
+        "noImageMetadata": "لا توجد تفاصيل متاحة لهذه الصورة.",
+        "imageDate": "التاريخ",
+        "imageLocation": "الموقع",
+        "imageClient": "العميل",
+        "imageTags": "الوسوم",
+        "close": "إغلاق",
+        "photos": "صور المعرض",
+        "previous": "الصورة السابقة",
+        "next": "الصورة التالية",
+        "counter": "{current} / {total}",
+        "thumb": "عرض الصورة {n} من {total}",
+        "visit": "زيارة المعرض",
+        "copy": "نسخ الرابط",
+        "copied": "تم نسخ الرابط",
+        "report": "الإبلاغ عن هذا الإدراج"
+      },
+      "cta": {
+        "title": "هل لديك معرض أعمال على Gallurio؟",
+        "body": "فعّل «إدراج في Discover» في إعدادات معرضك ليظهر هنا. أنت تختار صورة الغلاف والوصف في سطر واحد. يمكنك إيقافه في أي وقت.",
+        "button": "ابدأ الآن"
+      },
+      "banner": {
+        "title": "معارض أعمال بُنيت على Gallurio",
+        "body": "شاهد كيف يعرض المصورون ومنسقو الفعاليات والمستايلست والاستوديوهات أعمالهم. كل معرض هنا أدرجه صاحبه بنفسه.",
+        "cta": "تصفّح المعارض",
+        "pause": "إيقاف التمرير مؤقتًا",
+        "resume": "استئناف التمرير"
+      }
+    },
     "nav": {
+      "discover": "Discover",
       "pricing": "الأسعار",
       "portfolioMaker": "Portfolio Builder",
       "resources": "الموارد",
@@ -1921,6 +2008,17 @@
         "noindexSection": "ظهور في محركات البحث",
         "noindexLabel": "إخفاء من محركات البحث",
         "noindexHint": "أبعد هذا الملف الشخصي عن نتائج بحث Google. مناسب للمسودات أو الإطلاق الناعم. رابطك المباشر يظل يعمل.",
+        "discoverLabel": "إدراج في Discover",
+        "discoverHint": "اعرض ملفك المنشور في صفحة Discover من Gallurio.",
+        "discoverNoindexNote": "مخفي من Discover ما دام ظهور البحث متوقفًا.",
+        "discoverConfirm": {
+          "listTitle": "هل تريد عرض ملفك في Discover؟",
+          "listBody": "سيظهر ملفك في صفحة Discover من Gallurio، حيث يمكن لأي شخص تصفحه.",
+          "unlistTitle": "هل تريد إزالة ملفك من Discover؟",
+          "unlistBody": "لن يظهر ملفك بعد الآن في صفحة Discover. تبقى صفحتك العامة منشورة.",
+          "confirm": "تأكيد",
+          "cancel": "إلغاء"
+        },
         "publishChanges": "نشر التغييرات",
         "publishingChanges": "جارٍ النشر…",
         "publishChangesSuccessToast": "تم نشر التغييرات على صفحتك العامة.",
@@ -2599,7 +2697,14 @@
           "slugTaken": "مستخدَم بالفعل",
           "slugInvalid": "تنسيق غير صالح",
           "qrCodeAlt": "رمز استجابة سريعة يؤدي إلى معرض أعمالك",
-          "downloadQr": "تنزيل رمز QR"
+          "downloadQr": "تنزيل رمز QR",
+          "discoverLabel": "الإدراج في Discover",
+          "discoverWarnListTitle": "سيتم إدراج معرض أعمالك في Discover",
+          "discoverWarnListBody": "سيتمكن أي شخص يتصفح صفحة Discover في Gallurio من العثور عليه.",
+          "discoverWarnUnlistTitle": "ستتم إزالة معرض أعمالك من Discover",
+          "discoverWarnUnlistBody": "سيبقى متاحًا على رابطه العام، لكنه لن يظهر بعد الآن في صفحة Discover.",
+          "confirmAndList": "انشر وأدرج في Discover",
+          "confirmAndUnlist": "انشر وأزل من Discover"
         },
         "themeDialog": {
           "title": "السمة والعلامة التجارية"

@@ -26,6 +26,12 @@ const COLLECTION: FeaturedCollectionRef = {
 };
 
 describe("CollectionCardBlock", () => {
+  it("uses a single full-width track for a selected collection", () => {
+    const { container } = render(<CollectionCardBlock collection={COLLECTION} />);
+    const grid = container.querySelector(".pf-featured-grid") as HTMLElement;
+    expect(grid.style.gridTemplateColumns).toBe("minmax(0, 1fr)");
+  });
+
   it("renders the cover at the chosen crop, not FeaturedWork's hardcoded 7/9", () => {
     const { container } = render(
       <CollectionCardBlock collection={COLLECTION} aspectRatio="3 / 2" />

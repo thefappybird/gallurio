@@ -9,6 +9,7 @@ import { User } from "@/lib/db/models";
 import { getDisplayPricing } from "@/lib/pricing/localPricing";
 import { sanitizeLocalReturnTo } from "@/lib/http/localReturnTo";
 import { SignOutLink } from "@/components/app/sign-out-link";
+import { AuthHistoryGuard } from "@/components/app/auth-history-guard";
 import { SubscribePanel } from "./_panel";
 
 export async function generateMetadata({
@@ -60,6 +61,7 @@ export default async function SubscribePage({
     ]);
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 bg-muted/40 px-4 py-12">
+        <AuthHistoryGuard />
         <div className="w-full max-w-md border border-border bg-background p-8">
           <h1 className="mb-2 text-xl font-semibold tracking-tight">
             {t("owner.title")}
@@ -86,6 +88,7 @@ export default async function SubscribePage({
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4 bg-muted/40 px-4 py-12">
+      <AuthHistoryGuard />
       <div className="w-full max-w-sm border border-border bg-background p-8 text-center">
         <h1 className="mb-2 text-xl font-semibold tracking-tight">
           {t("staff.title")}

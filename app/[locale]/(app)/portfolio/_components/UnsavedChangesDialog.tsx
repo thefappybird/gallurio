@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Loader2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -45,7 +46,7 @@ export function UnsavedChangesDialog({
   const busy = saving || discarding;
   return (
     <AlertDialog open={open} onOpenChange={(next) => (!next && !busy ? onCancel() : undefined)}>
-      <AlertDialogContent>
+      <AlertDialogContent className="sm:max-w-lg">
         <AlertDialogHeader>
           <AlertDialogTitle>{title ?? t("unsavedDialog.title")}</AlertDialogTitle>
           <AlertDialogDescription>{body ?? t("unsavedDialog.body")}</AlertDialogDescription>
@@ -64,26 +65,27 @@ export function UnsavedChangesDialog({
           </div>
         )}
 
-        <AlertDialogFooter className="gap-2">
+        <AlertDialogFooter className="flex-wrap gap-2 [&>button]:min-w-max [&>button]:flex-auto">
           <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
             {t("unsavedDialog.keepEditing")}
           </Button>
-          <Button type="button" variant="outline" onClick={onDiscard} loading={discarding} disabled={busy}>
+          <Button type="button" variant="outline" onClick={onDiscard} aria-busy={discarding} disabled={busy}>
+            <Loader2 aria-hidden="true" className={discarding ? "size-4 animate-spin" : "invisible size-4"} />
             {t("unsavedDialog.discard")}
           </Button>
           <Button
             type="button"
             onClick={onSave}
-            loading={saving}
+            aria-busy={saving}
             disabled={busy || !!nameError}
           >
+            <Loader2 data-save-indicator="" aria-hidden="true" className={saving ? "size-4 animate-spin" : "invisible size-4"} />
             {t("unsavedDialog.save")}
           </Button>
         </AlertDialogFooter>
 
-        {/* Below the actions row, never inside it: the footer is a nowrap flex
-            row that sizes its buttons, so error text placed among them squeezed
-            the buttons and pushed Save onto a line of its own. */}
+        {/* Keep the error below the actions so it doesn't compete with the
+            buttons for space in the footer. */}
         {nameError && (
           <p role="alert" className="-mt-1 px-4 pb-3 text-xs text-destructive text-start">
             {nameError}
