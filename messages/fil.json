@@ -1185,7 +1185,16 @@
         "success": "Matagumpay na na-import ang {bookings} %booking% at {shifts} shift.",
         "partialSuccess": "Na-import ang {count} %booking%(s). Hindi na-import ang {failed} row(s).",
         "parseError": "Hindi mabasa ang file. Siguraduhing valid na CSV, XLSX, o ICS file ito.",
-        "icsHint": "Mga calendar file (.ics): idinaragdag ang mga umuulit na event mula isang taon na ang nakaraan hanggang isang taon mula ngayon. Kapag walang bisita ang event, ang pamagat nito ang gagamiting pangalan ng %client%.",
+        "icsHint": "Mga calendar file (.ics): idinaragdag ang mga umuulit na event mula isang taon na ang nakaraan hanggang tatlong buwan mula ngayon. Kapag walang bisita ang event, ang pamagat nito ang gagamiting pangalan ng %client%.",
+        "range": {
+          "title": "May {count} event ang kalendaryong ito, at hanggang {max} lang ang kaya sa isang import. Piliin ang mga petsang ii-import.",
+          "from": "Mula",
+          "to": "Hanggang",
+          "apply": "Gamitin ang mga petsang ito",
+          "count": "{count, plural, =0 {Walang event sa mga petsang ito} one {# event sa mga petsang ito} other {# event sa mga petsang ito}}",
+          "tooMany": "{count} event sa mga petsang ito. Pumili ng mas maikling saklaw, hanggang {max}.",
+          "skipped": "{count, plural, one {# event ang hindi mabasa at hindi isinama.} other {# event ang hindi mabasa at hindi isinama.}}"
+        },
         "missingClientName": "Walang pangalan ng %client%. Magdagdag ng pangalan bago i-import ang row na ito.",
         "intake": {
           "oldExcel": "Lumang Excel file ito. I-save ito bilang .xlsx at subukan ulit.",
@@ -1274,7 +1283,8 @@
           "status_inferred": "{field}: walang katugma ang \"{value}\", kaya hinulaan mula sa petsa.",
           "truncated": "{field}: masyadong mahaba kaya pinaikli.",
           "phone_dropped": "{field}: \"{value}\" ay masyadong mahaba para sa numero ng telepono, kaya iniwang blangko.",
-          "deposit_dropped": "{field}: \"{value}\" ay nangangailangan ng kabuuang sasaklaw dito, kaya iniwang blangko."
+          "deposit_dropped": "{field}: \"{value}\" ay nangangailangan ng kabuuang sasaklaw dito, kaya iniwang blangko.",
+          "timezone_unknown": "{field}: hindi namin kilala ang time zone na \"{value}\", kaya binasa ang oras sa time zone ng workspace mo. Pakisuri ito."
         },
         "steps": {
           "upload": "Mag-upload",

@@ -94,6 +94,24 @@ test.describe("public: Discover country filter", () => {
   }
 });
 
+test("public: the header's Discover link clears the filters with the results", async ({ browser }) => {
+  const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  const c = country("en");
+  await page.goto("/discover?country=PH");
+  const trigger = page.getByRole("button", { name: new RegExp(`^${c.label}`) });
+  await expect(trigger).toContainText("Philippines", { timeout: 60_000 });
+  await expect(async () => {
+    await page.locator("header").getByRole("link", { name: "Discover" }).first().click();
+    await expect(page).toHaveURL(/\/discover$/, { timeout: 5_000 });
+  }).toPass();
+  await expect(trigger).toContainText(c.all, { timeout: 15_000 });
+  await page.locator("main").getByRole("group").getByRole("button").nth(1).click();
+  await expect(page).toHaveURL(/category=/);
+  expect(page.url()).not.toContain("country=");
+  await ctx.close();
+});
+
 test.describe("in-app (1280, read-only)", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
   test.setTimeout(5 * 60_000);
@@ -120,12 +138,23 @@ test.describe("in-app (1280, read-only)", () => {
       });
     });
     await page.getByRole("button", { name: /^Import/ }).click();
+    // Relative: repeating events are only read three months ahead.
+    const day = (ahead: number) => new Date(Date.now() + ahead * 86_400_000).toISOString().slice(0, 10).replaceAll("-", "");
     const ics = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", "UID:1", "DTSTART:20270615T010000Z", "DTEND:20270615T030000Z",
+      "BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", "UID:1", `DTSTART:${day(14)}T010000Z`, `DTEND:${day(14)}T030000Z`,
       "RRULE:FREQ=WEEKLY;COUNT=3", "SUMMARY:Garden wedding", "ATTENDEE;CN=Ana Cruz:mailto:ana@example.com", "END:VEVENT", "END:VCALENDAR",
     ].join("\r\n");
     await expect(page.getByTestId("import-upload-step")).toBeVisible({ timeout: 30_000 });
     await page.screenshot({ path: path.join(SHOTS, "import-upload.png") });
+
+    // Too many events for one import: choose dates first.
+    const many = Array.from({ length: 501 }, (_, i) => `BEGIN:VEVENT\r\nUID:m${i}\r\nDTSTART:${day(i + 1)}T010000Z\r\nSUMMARY:Shoot\r\nEND:VEVENT`);
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "year.ics", mimeType: "text/calendar", buffer: Buffer.from(["BEGIN:VCALENDAR", "VERSION:2.0", ...many, "END:VCALENDAR"].join("\r\n")),
+    });
+    await expect(page.getByText("500 events in these dates")).toBeVisible({ timeout: 30_000 });
+    await noHorizontalOverflow(page, "date range");
+    await page.screenshot({ path: path.join(SHOTS, "import-range.png") });
     await page.locator('input[type="file"]').setInputFiles({ name: "shoots.ics", mimeType: "text/calendar", buffer: Buffer.from(ics) });
     await expect(page.getByText("3 row(s) found")).toBeVisible({ timeout: 30_000 });
 

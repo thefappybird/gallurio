@@ -22,6 +22,13 @@ import { IMPORT_COLUMNS } from "./import-template";
  * browser; the route still validates everything it is handed.
  */
 
+/**
+ * Extra cells the calendar (.ics) parser adds beside the real columns. They are
+ * never listed as headers, so the user neither sees nor maps them.
+ */
+export const ICS_SERIES_KEY = "__series";
+export const ICS_UNKNOWN_ZONE_KEY = "__unknownZone";
+
 /** Drives value coercion (see import-normalize.ts) and the picker's type badge. */
 export type FieldKind = "text" | "date" | "money" | "number" | "enum" | "json";
 
@@ -318,7 +325,7 @@ export type MappedRowIssue = {
 };
 
 /** Why a cell was dropped, blanked or adjusted without failing its row. */
-export type NoteReason = "amount_dropped" | "currency_dropped" | "end_date_dropped" | "email_dropped" | "event_type_blank" | "status_inferred" | "truncated" | "phone_dropped" | "deposit_dropped";
+export type NoteReason = "amount_dropped" | "currency_dropped" | "end_date_dropped" | "email_dropped" | "event_type_blank" | "status_inferred" | "truncated" | "phone_dropped" | "deposit_dropped" | "timezone_unknown";
 
 /** A non-blocking adjustment the preview can surface next to the row. */
 export type MappedRowNote = { field: string; value: string; reason: NoteReason };
@@ -486,6 +493,14 @@ export function applyMapping(
 
     if (!values.title && opts.titleFallback) {
       values.title = opts.titleFallback(values).slice(0, TEXT_MAX.title);    }
+
+    if (source[ICS_UNKNOWN_ZONE_KEY]) {
+      notes.push({ field: "startAt", value: source[ICS_UNKNOWN_ZONE_KEY], reason: "timezone_unknown" });
+    }
+    // Every date of one repeating event belongs to one client, even with no email.
+    if (source[ICS_SERIES_KEY] && values.clientName) {
+      values.clientKey = `${source[ICS_SERIES_KEY]}:${values.clientName}`;
+    }
 
     return { values, issues, notes };
   });

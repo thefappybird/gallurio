@@ -129,6 +129,9 @@ function ClientList({ selected, onPick }: { selected: SelectedClient | null; onP
           onChange={(event) => {
             setQuery(event.target.value);
             setActive(0);
+            // The old names don't answer the new search; Enter must not pick one.
+            setClients(null);
+            setFailed(false);
           }}
           onKeyDown={onKeyDown}
           className="h-10 rounded-none border-0 bg-transparent ps-8 focus-visible:ring-0"

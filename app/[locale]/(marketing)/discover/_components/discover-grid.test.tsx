@@ -38,6 +38,18 @@ beforeEach(() => {
 });
 
 describe("DiscoverGrid", () => {
+  it("drops its filters when a link elsewhere opens Discover without them", () => {
+    const { rerender } = renderWithProviders(
+      <DiscoverGrid {...base} initialCountries={["PH"]} initialCategory="photographer" initialQuery="ana" />,
+    );
+    const country = screen.getByRole("button", { name: /Philippines/ });
+    rerender(<DiscoverGrid {...base} initialItems={[card("c", "Gamma")]} initialCountries={[]} />);
+    expect(country).not.toHaveAccessibleName(/Philippines/);
+    expect(screen.getByRole("searchbox", { name: "Search portfolios" })).toHaveValue("");
+    fireEvent.click(screen.getByRole("button", { name: "Photographer" }));
+    expect(replace).toHaveBeenLastCalledWith("/discover?category=photographer", { scroll: false });
+  });
+
   it("opens the portfolio dialog from a tile click and mirrors it in the URL as ?p=", async () => {
     const detail = { ...card("a", "Alpha Studio"), images: [] };
     const fetchMock = vi.fn(async () => ({ ok: true, json: async () => detail }));

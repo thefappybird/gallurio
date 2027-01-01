@@ -54,6 +54,7 @@ export function BookingsToolbar({
   invoicePortfolioBrandKit = null,
   invoiceSavedThemes = [],
   invoiceThemeBusiness,
+  ownEmails,
   onPendingChange,
 }: {
   defaultCurrency: string;
@@ -89,6 +90,8 @@ export function BookingsToolbar({
   invoicePortfolioBrandKit?: InvoicePortfolioBrandKit | null;
   invoiceSavedThemes?: InvoiceSavedTheme[];
   invoiceThemeBusiness?: InvoiceThemePreviewBusiness;
+  /** The studio's own addresses, for telling the client apart in calendar files. */
+  ownEmails?: string[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -439,6 +442,7 @@ export function BookingsToolbar({
             runningJobProgress={importProgress}
             defaultCurrency={defaultCurrency}
             workspaceTimezone={workspaceTimezone}
+            ownEmails={ownEmails}
             teams={teams}
           />
         ) : null}

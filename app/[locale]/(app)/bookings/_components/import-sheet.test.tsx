@@ -170,6 +170,28 @@ describe("ImportSheet", () => {
     expect(await screen.findByText(/could not read this file/i)).toBeInTheDocument();
   });
 
+  it("lets an oversized calendar be narrowed to dates that fit", async () => {
+    renderDialog({ workspaceTimezone: "Asia/Manila" });
+    const day = (i: number) => new Date(Date.UTC(2031, 0, 1 + i)).toISOString().slice(0, 10).replace(/-/g, "");
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0",
+      ...Array.from({ length: 501 }, (_, i) => `BEGIN:VEVENT\r\nUID:${i}\r\nDTSTART:${day(i)}T010000Z\r\nSUMMARY:Shoot\r\nEND:VEVENT`),
+      "BEGIN:VEVENT", "UID:bad", "DTSTART:soon", "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    fireEvent.change(document.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [new File([ics], "big.ics")] },
+    });
+    expect(await screen.findByText(/this calendar has 501 events/i)).toBeInTheDocument();
+    expect(screen.getByText("500 events in these dates")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "2033-01-01" } });
+    expect(screen.getByRole("button", { name: "Use these dates" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "2031-01-10" } });
+    fireEvent.click(screen.getByRole("button", { name: "Use these dates" }));
+    expect(await screen.findByText(/10 row\(s\) found/i)).toBeInTheDocument();
+    expect(screen.getByText(/1 event couldn't be read/i)).toBeInTheDocument();
+  });
+
   it("moves between steps from the step rail, but not past what is ready", async () => {
     const restore = mockFileReader(VALID_CSV);
     try {

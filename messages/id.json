@@ -1185,7 +1185,16 @@
         "success": "Berhasil mengimpor {bookings} %booking% dan {shifts} shift.",
         "partialSuccess": "Mengimpor {count} %booking%. {failed} baris tidak dapat diimpor.",
         "parseError": "Tidak dapat membaca file ini. Pastikan itu adalah file CSV, XLSX, atau ICS yang valid.",
-        "icsHint": "File kalender (.ics): acara berulang ditambahkan dari satu tahun ke belakang hingga satu tahun ke depan. Jika acara tidak memiliki tamu, judulnya dipakai sebagai nama %client%.",
+        "icsHint": "File kalender (.ics): acara berulang ditambahkan dari satu tahun ke belakang hingga tiga bulan ke depan. Jika acara tidak memiliki tamu, judulnya dipakai sebagai nama %client%.",
+        "range": {
+          "title": "Kalender ini berisi {count} acara, sedangkan satu impor menampung hingga {max}. Pilih tanggal yang akan diimpor.",
+          "from": "Dari",
+          "to": "Sampai",
+          "apply": "Gunakan tanggal ini",
+          "count": "{count, plural, =0 {Tidak ada acara pada tanggal ini} other {# acara pada tanggal ini}}",
+          "tooMany": "{count} acara pada tanggal ini. Pilih rentang yang lebih pendek, hingga {max}.",
+          "skipped": "{count, plural, other {# acara tidak dapat dibaca dan dilewati.}}"
+        },
         "missingClientName": "Nama %client% kosong. Tambahkan nama sebelum mengimpor baris ini.",
         "intake": {
           "oldExcel": "Ini file Excel lama. Simpan sebagai .xlsx lalu coba lagi.",
@@ -1274,7 +1283,8 @@
           "status_inferred": "{field}: \"{value}\" tidak cocok, jadi disimpulkan dari tanggal.",
           "truncated": "{field}: terlalu panjang sehingga dipersingkat.",
           "phone_dropped": "{field}: \"{value}\" terlalu panjang untuk nomor telepon, jadi dikosongkan.",
-          "deposit_dropped": "{field}: \"{value}\" butuh total yang mencakupnya, jadi dikosongkan."
+          "deposit_dropped": "{field}: \"{value}\" butuh total yang mencakupnya, jadi dikosongkan.",
+          "timezone_unknown": "{field}: zona waktu \"{value}\" tidak dikenali, jadi jamnya dibaca dalam zona waktu ruang kerja Anda. Mohon periksa."
         },
         "steps": {
           "upload": "Unggah",

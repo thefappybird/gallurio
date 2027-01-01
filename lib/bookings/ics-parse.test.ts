@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyMapping, autoMapColumns, requiredFieldsSatisfied } from "./import-mapping";
 import { parseIcs } from "./ics-parse";
+import { WINDOWS_ZONES, resolveTimeZone } from "./ics-zones";
 
 const NOW = new Date("2026-06-01T00:00:00.000Z");
 const cal = (...events: string[]) =>
@@ -92,16 +93,136 @@ describe("parseIcs", () => {
     ]);
   });
 
-  it("bounds an endless repeat to one year either side of today", () => {
+  it("bounds an endless repeat to one year back and three months ahead", () => {
     const { rows } = parseIcs(cal("UID:1\r\nDTSTART:20200101T010000Z\r\nRRULE:FREQ=MONTHLY\r\nSUMMARY:A"), NOW);
     expect(rows[0].startAt).toBe("2025-06-01T01:00:00.000Z");
-    expect(rows.at(-1)!.startAt).toBe("2027-05-01T01:00:00.000Z");
+    expect(rows.at(-1)!.startAt).toBe("2026-08-01T01:00:00.000Z");
   });
 
   it("marks cancelled events and skips ones without a start", () => {
     const { rows } = parseIcs(cal("UID:1\r\nDTSTART:20260615T010000Z\r\nSTATUS:CANCELLED\r\nSUMMARY:A", "UID:2\r\nSUMMARY:B"), NOW);
     expect(rows).toHaveLength(1);
     expect(rows[0].status).toBe("cancelled");
+  });
+
+  const starts = (ics: string) => parseIcs(ics, NOW).rows.map((r) => r.startAt);
+
+  it("keeps an endless daily event under the 500-row limit", () => {
+    const { rows } = parseIcs(cal("UID:1\r\nDTSTART:20200101T010000Z\r\nRRULE:FREQ=DAILY\r\nSUMMARY:A"), NOW);
+    expect(rows.length).toBeGreaterThan(400);
+    expect(rows.length).toBeLessThanOrEqual(500);
+  });
+
+  it("gives every date of one repeating event the same client key, and no other event", () => {
+    const { headers, rows } = parseIcs(
+      cal(
+        "UID:1\r\nDTSTART:20260615T010000Z\r\nRRULE:FREQ=WEEKLY;COUNT=2\r\nSUMMARY:Piano",
+        "UID:2\r\nDTSTART:20260616T010000Z\r\nRRULE:FREQ=WEEKLY;COUNT=2\r\nSUMMARY:Piano",
+        "UID:3\r\nDTSTART:20260617T010000Z\r\nSUMMARY:Piano"
+      ),
+      NOW
+    );
+    const keys = applyMapping(rows, autoMapColumns(headers), { timeZone: "UTC", dateOrder: "MDY" }).map((r) => r.values.clientKey);
+    expect(keys[0]).toBeTruthy();
+    expect(keys[1]).toBe(keys[0]);
+    expect(keys[2]).toBe(keys[3]);
+    expect(keys[2]).not.toBe(keys[0]);
+    expect(keys[4]).toBeUndefined();
+  });
+
+  it("takes the sender as the client when the studio was the one invited", () => {
+    const event = [
+      "UID:1", "DTSTART:20260615T010000Z", "SUMMARY:Shoot",
+      "ORGANIZER;CN=Ana Client:mailto:ana@client.com",
+      "ATTENDEE;CN=Ana Client:mailto:ana@client.com",
+      "ATTENDEE;CN=Studio Owner:mailto:Owner@Studio.com",
+    ].join("\r\n");
+    const ana = { clientName: "Ana Client", clientEmail: "ana@client.com" };
+    expect(parseIcs(cal(event), NOW, ["owner@studio.com"]).rows[0]).toMatchObject(ana);
+    // Google names the exported calendar after its owner.
+    const named = cal(event).replace("VERSION:2.0", "VERSION:2.0\r\nX-WR-CALNAME:owner@studio.com");
+    expect(parseIcs(named, NOW).rows[0]).toMatchObject(ana);
+  });
+
+  it("never takes the studio or a shared calendar for the client", () => {
+    const event = [
+      "UID:1", "DTSTART:20260615T010000Z", "SUMMARY:Shoot",
+      "ORGANIZER;CN=Shoots:mailto:abc@group.calendar.google.com",
+      "ATTENDEE;CN=Owner:mailto:owner@studio.com",
+    ];
+    const own = ["owner@studio.com"];
+    expect(parseIcs(cal(event.join("\r\n")), NOW, own).rows[0]).toMatchObject({ clientName: "Shoot", clientEmail: "" });
+    const withGuest = [...event, "ATTENDEE;CN=Jo:mailto:jo@x.com"].join("\r\n");
+    expect(parseIcs(cal(withGuest), NOW, own).rows[0].clientName).toBe("Jo");
+  });
+
+  it("keeps the first date of a date-list repeat, unless it was removed", () => {
+    const event = "UID:1\r\nDTSTART:20260615T090000Z\r\nRDATE:20260617T090000Z,20260619T090000Z\r\nSUMMARY:A";
+    expect(starts(cal(event))).toEqual(["2026-06-15T09:00:00.000Z", "2026-06-17T09:00:00.000Z", "2026-06-19T09:00:00.000Z"]);
+    expect(starts(cal(`${event}\r\nEXDATE:20260615T090000Z`))).toHaveLength(2);
+  });
+
+  it("reads bare dates and period lists", () => {
+    const { rows, skipped } = parseIcs(
+      cal(
+        "UID:1\r\nDTSTART:20260615\r\nSUMMARY:A",
+        "UID:2\r\nDTSTART:20260615T090000Z\r\nRDATE;VALUE=PERIOD:20260616T090000Z/PT3H\r\nSUMMARY:B"
+      ),
+      NOW
+    );
+    expect(skipped).toBe(0);
+    expect(rows.map((r) => [r.startAt, r.endAt])).toEqual([
+      ["2026-06-15", ""],
+      ["2026-06-15T09:00:00.000Z", ""],
+      ["2026-06-16T09:00:00.000Z", "2026-06-16T12:00:00.000Z"],
+    ]);
+  });
+
+  it("leaves out only the event it can't read, and counts it", () => {
+    const { rows, skipped } = parseIcs(
+      cal("UID:1\r\nDTSTART:soon\r\nSUMMARY:Bad", "UID:2\r\nDTSTART:20260615T090000Z\r\nSUMMARY:Good"),
+      NOW
+    );
+    expect(rows.map((r) => r.title)).toEqual(["Good"]);
+    expect(skipped).toBe(1);
+  });
+
+  it("includes a session moved into the window from far outside it", () => {
+    const moved = (from: string, to: string) =>
+      cal(
+        "UID:1\r\nDTSTART:20240615T090000Z\r\nRRULE:FREQ=YEARLY;COUNT=5\r\nSUMMARY:A",
+        `UID:1\r\nRECURRENCE-ID:${from}\r\nDTSTART:${to}\r\nSUMMARY:Moved`
+      );
+    expect(starts(moved("20240615T090000Z", "20260610T090000Z"))).toContain("2026-06-10T09:00:00.000Z");
+    expect(starts(moved("20270615T090000Z", "20260610T090000Z"))).toContain("2026-06-10T09:00:00.000Z");
+  });
+
+  it("applies UTC skipped and moved dates in zones the file names but doesn't define", () => {
+    const series = "UID:1\r\nDTSTART;TZID=America/New_York:20260615T090000\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\nSUMMARY:A";
+    expect(starts(cal(`${series}\r\nEXDATE:20260622T130000Z`))).toEqual(["2026-06-15T13:00:00.000Z", "2026-06-29T13:00:00.000Z"]);
+    expect(
+      starts(cal(series, "UID:1\r\nRECURRENCE-ID:20260622T130000Z\r\nDTSTART:20260623T130000Z\r\nSUMMARY:A"))
+    ).toEqual(["2026-06-15T13:00:00.000Z", "2026-06-23T13:00:00.000Z", "2026-06-29T13:00:00.000Z"]);
+  });
+
+  it("keeps the wall time of a repeat across a clock change", () => {
+    const ics = cal("UID:1\r\nDTSTART;TZID=America/New_York:20260301T090000\r\nRRULE:FREQ=WEEKLY;COUNT=2\r\nSUMMARY:A");
+    expect(starts(ics)).toEqual(["2026-03-01T14:00:00.000Z", "2026-03-08T13:00:00.000Z"]);
+  });
+
+  it("understands Windows zone names and notes the ones nobody knows", () => {
+    const at = (zone: string) => parseIcs(cal(`UID:1\r\nDTSTART;TZID=${zone}:20260615T090000\r\nSUMMARY:A`), NOW);
+    expect(at("Eastern Standard Time").rows[0].startAt).toBe("2026-06-15T13:00:00.000Z");
+    expect(at("/mozilla.org/20050126_1/America/New_York").rows[0].startAt).toBe("2026-06-15T13:00:00.000Z");
+    const { headers, rows } = at("Studio Time");
+    expect(rows[0].startAt).toBe("2026-06-15 09:00");
+    expect(applyMapping(rows, autoMapColumns(headers), { timeZone: "Asia/Manila", dateOrder: "MDY" })[0].notes).toEqual([
+      { field: "startAt", value: "Studio Time", reason: "timezone_unknown" },
+    ]);
+  });
+
+  it("maps every Windows name to a zone this runtime knows", () => {
+    for (const zone of Object.values(WINDOWS_ZONES)) expect(resolveTimeZone(zone), zone).toBe(zone);
   });
 
   it("throws on text that is not a calendar", () => {

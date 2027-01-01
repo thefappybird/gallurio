@@ -1,4 +1,5 @@
 import { requireOrg } from "@/lib/auth/requireOrg";
+import { getAuthUser } from "@/lib/auth/session";
 import { resolveBookingTeamScope } from "@/lib/auth/bookingTeamScope";
 import { getBookingTeamOptions } from "./_data/team-options";
 import { connectDB } from "@/lib/db/mongoose";
@@ -331,6 +332,14 @@ async function BookingsContent({
     currency: workspace.currency,
   };
 
+  // Only the owner can import, so only the owner's page carries these.
+  const ownEmails =
+    role === "owner"
+      ? [(await getAuthUser())?.email, workspace.contact?.email, workspace.publicPage?.inquiryRecipientEmail].filter(
+          (email): email is string => Boolean(email)
+        )
+      : [];
+
   // Gates the pre-download completeness warning in the booking detail modal —
   // both fields must be non-empty for invoices/receipts to render complete.
   const businessComplete = Boolean(
@@ -363,6 +372,7 @@ async function BookingsContent({
               invoicePortfolioBrandKit={invoicePortfolioBrandKit}
               invoiceSavedThemes={invoiceSavedThemes}
               invoiceThemeBusiness={invoiceThemeBusiness}
+              ownEmails={ownEmails}
             />
           ) : null}
 
@@ -385,6 +395,7 @@ async function BookingsContent({
               invoicePortfolioBrandKit={invoicePortfolioBrandKit}
               invoiceSavedThemes={invoiceSavedThemes}
               invoiceThemeBusiness={invoiceThemeBusiness}
+              ownEmails={ownEmails}
               colorMode={colorMode}
               teamColorMap={teamColorMap}
               window={{ start: eventsWindow.start.toISOString(), end: eventsWindow.end.toISOString() }}

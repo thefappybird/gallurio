@@ -1185,7 +1185,16 @@
         "success": "{bookings, plural, one {# %booking%} other {# %bookings%}} and {shifts, plural, one {# shift} other {# shifts}} imported successfully.",
         "partialSuccess": "Imported {count} %booking%(s). {failed} row(s) could not be imported.",
         "parseError": "Could not read this file. Make sure it's a valid CSV, XLSX, or ICS file.",
-        "icsHint": "Calendar files (.ics): repeating events are added from one year back to one year ahead. Where an event has no guest, its title is used as the %client% name.",
+        "icsHint": "Calendar files (.ics): repeating events are added from one year back to three months ahead. Where an event has no guest, its title is used as the %client% name.",
+        "range": {
+          "title": "This calendar has {count} events, and one import takes up to {max}. Choose the dates to import.",
+          "from": "From",
+          "to": "To",
+          "apply": "Use these dates",
+          "count": "{count, plural, =0 {No events in these dates} one {# event in these dates} other {# events in these dates}}",
+          "tooMany": "{count} events in these dates. Choose a shorter range, up to {max}.",
+          "skipped": "{count, plural, one {# event couldn't be read and was left out.} other {# events couldn't be read and were left out.}}"
+        },
         "missingClientName": "%Client% name is missing. Add a name before importing this row.",
         "intake": {
           "oldExcel": "This is an older Excel file. Save it as .xlsx and try again.",
@@ -1274,7 +1283,8 @@
           "status_inferred": "{field}: \"{value}\" didn't match, so it was worked out from the date.",
           "truncated": "{field}: was too long and was shortened.",
           "phone_dropped": "{field}: \"{value}\" is too long for a phone number, so it was left blank.",
-          "deposit_dropped": "{field}: \"{value}\" needs a total that covers it, so it was left blank."
+          "deposit_dropped": "{field}: \"{value}\" needs a total that covers it, so it was left blank.",
+          "timezone_unknown": "{field}: we don't know the time zone \"{value}\", so the time is read in your workspace's time zone. Please check it."
         },
         "steps": {
           "upload": "Upload",

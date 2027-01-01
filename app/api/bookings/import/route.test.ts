@@ -224,6 +224,33 @@ describe("background booking import jobs", () => {
     expect(await ActivityLog.countDocuments({ workspaceId: WS_ID, entity: "booking" })).toBe(1);
   });
 
+  it("gives rows sharing a client key one client, even when the job resumes halfway", async () => {
+    const lesson = (day: number, clientKey: string) => ({
+      title: "Piano", clientName: "Maria", clientKey, startAt: `2026-06-${day}T09:00:00.000Z`,
+    });
+    const rows = [lesson(15, "1:Maria"), lesson(22, "1:Maria"), lesson(23, "2:Maria")];
+    const start = await callBackground(rows, requestId);
+    const { jobId } = await start.json();
+    await afterCallbacks.shift()!();
+    const clients = () => Client.countDocuments({ workspaceId: WS_ID, name: "Maria" });
+    expect(await clients()).toBe(2);
+
+    // Pretend the worker died before the second date was written.
+    await Booking.deleteOne({ workspaceId: WS_ID, firstSessionStart: new Date(rows[1].startAt) });
+    await BookingImportJobItem.updateOne({ workspaceId: WS_ID, jobId, groupIndex: 1 }, { $set: { status: "pending", outcome: null } });
+    await BookingImportJob.updateOne(
+      { _id: jobId, workspaceId: WS_ID },
+      { $set: { status: "running", active: true, result: null, leaseUntil: new Date(0), rows } }
+    );
+    await getJob(jobId);
+    await afterCallbacks.shift()!();
+    const bookings = await Booking.find({ workspaceId: WS_ID }).sort({ firstSessionStart: 1 }).lean();
+    expect(bookings).toHaveLength(3);
+    expect(String(bookings[1].clientId)).toBe(String(bookings[0].clientId));
+    expect(String(bookings[2].clientId)).not.toBe(String(bookings[0].clientId));
+    expect(await clients()).toBe(2);
+  });
+
   it("keeps another workspace from reading a job", async () => {
     const start = await callBackground([VALID_ROW], requestId);
     const { jobId } = await start.json();

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { renderWithProviders } from "@/test-utils/render";
 import { ClientFilter } from "./client-filter";
 
@@ -24,10 +24,24 @@ describe("ClientFilter", () => {
     await screen.findByRole("option", { name: "Jo Tan" });
 
     fireEvent.change(screen.getByRole("combobox", { name: "Search client names" }), { target: { value: "ana" } });
-    await waitFor(() => expect(screen.queryByRole("option", { name: "Jo Tan" })).toBeNull());
+    fireEvent.click(await screen.findByRole("option", { name: "Ana Cruz" }));
     expect(fetchMock).toHaveBeenLastCalledWith("/api/clients?limit=20&q=ana", expect.anything());
-    fireEvent.click(screen.getByRole("option", { name: "Ana Cruz" }));
+    expect(screen.queryByRole("option", { name: "Jo Tan" })).toBeNull();
     expect(onChange).toHaveBeenCalledWith(ANA.id);
+  });
+
+  it("does not pick a name from the previous search when Enter comes early", async () => {
+    const onChange = vi.fn();
+    renderWithProviders(<ClientFilter selected={null} onChange={onChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "Find a client" }));
+    await screen.findByRole("option", { name: "Ana Cruz" });
+    const box = screen.getByRole("combobox");
+    fireEvent.change(box, { target: { value: "jo" } });
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(onChange).not.toHaveBeenCalled();
+    await screen.findByRole("option", { name: "Jo Tan" });
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(onChange).toHaveBeenCalledWith(JO.id);
   });
 
   it("names the current client and can go back to all", async () => {

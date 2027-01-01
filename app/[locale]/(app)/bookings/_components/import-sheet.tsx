@@ -45,6 +45,7 @@ import type {
   ImportErrorEntry,
 } from "@/app/api/bookings/import/route";
 import { ImportResultsDialog } from "./import-results-dialog";
+import { ImportDateRange } from "./import-date-range";
 import { ImportColumnMapping } from "./import-column-mapping";
 import { ImportValueMapping } from "./import-value-mapping";
 import { cn } from "@/lib/utils";
@@ -91,6 +92,8 @@ type Props = {
    * bare "2026-06-15" has to land on the workspace's day, not the browser's.
    */
   workspaceTimezone?: string;
+  /** The studio's own addresses, never taken for the client in a calendar file. */
+  ownEmails?: string[];
   /**
    * Teams the caller can write to. A picker only appears when there is an
    * actual choice; with one team the route's default already lands there.
@@ -107,6 +110,7 @@ export function ImportSheet({
   workspaceId,
   onJobFinished,
   workspaceTimezone,
+  ownEmails,
   teams = [],
 }: Props) {
   const resize = useSheetResize({ storageKey: "gw:sheet-w:import", defaultWidth: 672 });
@@ -153,6 +157,9 @@ export function ImportSheet({
   const [fileName, setFileName] = useState<string | null>(null);
   const [importResult, setImportResult] = useState<ImportResult | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
+  /** A calendar too big for one import, waiting for the user to choose dates. */
+  const [oversized, setOversized] = useState<{ headers: string[]; rows: Record<string, string>[] } | null>(null);
+  const [skippedEvents, setSkippedEvents] = useState(0);
   const [showResultsDialog, setShowResultsDialog] = useState(false);
   const [showPreviewErrors, setShowPreviewErrors] = useState(false);
   const [showPreviewNotes, setShowPreviewNotes] = useState(false);
@@ -187,6 +194,8 @@ export function ImportSheet({
     setParsing(false);
     setFileName(null);
     setParseError(null);
+    setOversized(null);
+    setSkippedEvents(0);
     setImportResult(null);
     setShowResultsDialog(false);
     setShowPreviewErrors(false);
@@ -793,6 +802,8 @@ export function ImportSheet({
       setSourceRows([]);
       setImportResult(null);
       setParseError(null);
+      setOversized(null);
+      setSkippedEvents(0);
       setValueMap({});
 
       // XLSX is binary, so it is parsed server-side rather than shipping a
@@ -835,9 +846,13 @@ export function ImportSheet({
         setStep("map");
         void Promise.all([file.arrayBuffer(), import("@/lib/bookings/ics-parse")])
           .then(([buffer, { parseIcs }]) => {
-            const parsed = parseIcs(decodeCsvBytes(new Uint8Array(buffer)));
+            const parsed = parseIcs(decodeCsvBytes(new Uint8Array(buffer)), new Date(), ownEmails);
+            setSkippedEvents(parsed.skipped);
             if (parsed.rows.length === 0) {
-              setParseError(t("intake.noEvents"));
+              setParseError(parsed.skipped > 0 ? t("parseError") : t("intake.noEvents"));
+              setStep("upload");
+            } else if (parsed.rows.length > MAX_IMPORT_ROWS && !parsed.truncated) {
+              setOversized({ headers: parsed.headers, rows: parsed.rows });
               setStep("upload");
             } else if (checkIntake(parsed.headers, parsed.rows)) {
               receive(parsed.headers, parsed.rows);
@@ -870,7 +885,7 @@ export function ImportSheet({
       };
       reader.readAsArrayBuffer(file);
     },
-    [t, receive, checkIntake, intakeErrorCopy]
+    [t, receive, checkIntake, intakeErrorCopy, ownEmails]
   );
 
   const onInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -950,6 +965,11 @@ export function ImportSheet({
                 {tDialog("failedRetry")}
               </div>
             ) : null}
+            {skippedEvents > 0 && step !== "upload" && !busy ? (
+              <p role="status" className="mb-4 border border-border bg-muted/30 p-3 text-sm">
+                {t("range.skipped", { count: skippedEvents })}
+              </p>
+            ) : null}
             {!busy ? <div
               key={step}
               data-direction={direction}
@@ -971,6 +991,20 @@ export function ImportSheet({
                   inputRef={fileInputRef}
                   onInputChange={onInputChange}
                   parseError={parseError}
+                  range={
+                    oversized ? (
+                      <ImportDateRange
+                        rows={oversized.rows}
+                        max={MAX_IMPORT_ROWS}
+                        timeZone={timeZone}
+                        onApply={(picked) => {
+                          // Different rows are a different import, never a retry.
+                          requestIdRef.current = crypto.randomUUID();
+                          receive(oversized.headers, picked);
+                        }}
+                      />
+                    ) : null
+                  }
                   labels={{
                     dropzone: t("dropzone"),
                     dropzoneActive: t("dropzoneActive"),
@@ -1279,6 +1313,7 @@ function UploadStep({
   inputRef,
   onInputChange,
   parseError,
+  range,
   labels,
 }: {
   dragging: boolean;
@@ -1288,6 +1323,7 @@ function UploadStep({
   inputRef: React.RefObject<HTMLInputElement | null>;
   onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   parseError: string | null;
+  range: React.ReactNode;
   labels: {
     dropzone: string;
     dropzoneActive: string;
@@ -1331,6 +1367,7 @@ function UploadStep({
       </div>
 
       {parseError ? <p className="text-sm text-destructive">{parseError}</p> : null}
+      {range}
 
       {/* Served by the route, not built here: the XLSX is a zip, and
           generating both server-side is what keeps them identical. */}

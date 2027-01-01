@@ -36,6 +36,7 @@ type Props = {
   invoicePortfolioBrandKit?: InvoicePortfolioBrandKit | null;
   invoiceSavedThemes?: InvoiceSavedTheme[];
   invoiceThemeBusiness?: InvoiceThemePreviewBusiness;
+  ownEmails?: string[];
 };
 
 /**
@@ -62,6 +63,7 @@ export function TableBookingManager({
   invoicePortfolioBrandKit,
   invoiceSavedThemes,
   invoiceThemeBusiness,
+  ownEmails,
 }: Props) {
   const router = useRouter();
   const pathname = usePathname();
@@ -137,6 +139,7 @@ export function TableBookingManager({
         invoicePortfolioBrandKit={invoicePortfolioBrandKit}
         invoiceSavedThemes={invoiceSavedThemes}
         invoiceThemeBusiness={invoiceThemeBusiness}
+        ownEmails={ownEmails}
         onPendingChange={onPendingChange}
       />
       {addOpen ? (

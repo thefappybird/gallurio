@@ -133,7 +133,8 @@ Composed, app-specific shared components.
 | `lib/utils/csv-parse.ts` | `normalizeCsvHeader` | `(raw) => string` | Map raw header → camelCase. Consumed by auto-mapping only — the parser no longer rewrites headers |
 | `lib/utils/csv-parse.ts` | `dedupeHeaders` | `(headers) => string[]` | Suffix repeated headers ` (2)`, ` (3)` so row objects keep one key per column. Blank headers stay blank |
 | `lib/utils/csv-parse.ts` | `stripFormulaGuard` | `(value) => string` | Reverse the export-side apostrophe guard; leaves a genuinely apostrophe-led value alone |
-| `lib/bookings/ics-parse.ts` | `parseIcs` | `(text, now) => { headers, rows }` | Calendar file to the importer's template columns (time zones, repeats, cancellations). Import it lazily: it pulls in `ical.js` |
+| `lib/bookings/ics-parse.ts` | `parseIcs` | `(text, now, ownEmails) => { headers, rows, skipped, truncated }` | Calendar file to the importer's template columns (time zones, repeats, cancellations). Import it lazily: it pulls in `ical.js` |
+| `lib/bookings/ics-zones.ts` | `resolveTimeZone` | `(tzid) => string \| null` | IANA zone for a calendar app's zone name (IANA, Windows/Outlook, prefixed) |
 | `lib/utils/csv-serialize.ts` | `serializeCsv`, `serializeRow`, `quoteField` | rows/headers → CSV | RFC-4180 serialize (CRLF) |
 | `lib/utils/csv-serialize.ts` | `escapeSpreadsheetText` | `(value) => string` | Prefix `'` before a leading `=+-@`/tab so exported text can't execute as a formula. **Text columns only** — prefixing a numeric column corrupts a negative amount |
 | `lib/bookings/import-mapping.ts` | `MAPPABLE_FIELDS`, `autoMapColumns`, `requiredFieldsSatisfied`, `applyMapping`, `collectUnmappedEnumValues` | `(rawHeaders) => ColumnMapping`; `(rows, mapping, opts) => MappedRow[]` | Assign a spreadsheet's columns to Gallurio booking fields and project rows through that assignment. Pure and client-safe; the import route still re-validates everything |

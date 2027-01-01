@@ -42,6 +42,7 @@ type Props = {
   invoicePortfolioBrandKit?: InvoicePortfolioBrandKit | null;
   invoiceSavedThemes?: InvoiceSavedTheme[];
   invoiceThemeBusiness?: InvoiceThemePreviewBusiness;
+  ownEmails?: string[];
   /** ISO bounds of the candle window the server loaded around `?date`. */
   window: { start: string; end: string };
 };
@@ -72,6 +73,7 @@ export function CalendarBookingManager({
   invoicePortfolioBrandKit,
   invoiceSavedThemes,
   invoiceThemeBusiness,
+  ownEmails,
   window,
 }: Props) {
   const onPendingChange = useBookingsToolbarPending();
@@ -113,6 +115,7 @@ export function CalendarBookingManager({
         invoicePortfolioBrandKit={invoicePortfolioBrandKit}
         invoiceSavedThemes={invoiceSavedThemes}
         invoiceThemeBusiness={invoiceThemeBusiness}
+        ownEmails={ownEmails}
         onPendingChange={onPendingChange}
       />
       <CalendarView

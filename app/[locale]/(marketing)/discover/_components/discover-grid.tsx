@@ -82,6 +82,26 @@ export function DiscoverGrid({ initialItems, initialCursor, initialCategory, ini
   const searchTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(searchTimer.current), []);
 
+  function cancelSearch() {
+    window.clearTimeout(searchTimer.current);
+    searchTimer.current = undefined;
+  }
+
+  // A link elsewhere on the page (the header's "Discover") changes the filters
+  // without going through the controls. So when new results arrive and no pick
+  // of our own is still on its way, the controls follow them.
+  const syncedItems = useRef(initialItems);
+  useEffect(() => {
+    if (syncedItems.current === initialItems || pending || searchTimer.current !== undefined) return;
+    syncedItems.current = initialItems;
+    categoryRef.current = initialCategory;
+    countriesRef.current = initialCountries;
+    setCategory(initialCategory);
+    setCountries(initialCountries);
+    // Keep a trailing space someone is still typing after.
+    setQuery((current) => (current.trim() === initialQuery.trim() ? current : initialQuery));
+  }, [pending, initialItems, initialCategory, initialCountries, initialQuery]);
+
   function mirrorSlug(slug: string | null) {
     const url = new URL(window.location.href);
     if (slug) url.searchParams.set("p", slug);
@@ -91,7 +111,7 @@ export function DiscoverGrid({ initialItems, initialCursor, initialCategory, ini
 
   async function openCard(slug: string) {
     // A pending search navigation would rewrite the URL and drop the ?p= mirror.
-    window.clearTimeout(searchTimer.current);
+    cancelSearch();
     const run = ++detailRun.current;
     setDetailError(false);
     try {
@@ -145,14 +165,14 @@ export function DiscoverGrid({ initialItems, initialCursor, initialCategory, ini
   }
 
   function pick(next: BusinessType | null) {
-    window.clearTimeout(searchTimer.current);
+    cancelSearch();
     categoryRef.current = next;
     setCategory(next);
     navigate(next, query.trim());
   }
 
   function pickCountries(next: string[]) {
-    window.clearTimeout(searchTimer.current);
+    cancelSearch();
     countriesRef.current = next;
     setCountries(next);
     navigate(categoryRef.current, query.trim());
@@ -160,12 +180,15 @@ export function DiscoverGrid({ initialItems, initialCursor, initialCategory, ini
 
   function search(value: string) {
     setQuery(value);
-    window.clearTimeout(searchTimer.current);
-    searchTimer.current = window.setTimeout(() => navigate(categoryRef.current, value.trim()), SEARCH_DEBOUNCE_MS);
+    cancelSearch();
+    searchTimer.current = window.setTimeout(() => {
+      searchTimer.current = undefined;
+      navigate(categoryRef.current, value.trim());
+    }, SEARCH_DEBOUNCE_MS);
   }
 
   function clearFilters() {
-    window.clearTimeout(searchTimer.current);
+    cancelSearch();
     categoryRef.current = null;
     countriesRef.current = [];
     setCategory(null);
