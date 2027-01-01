@@ -30,7 +30,7 @@ export function ClientFilter({
         render={
           <Button
             variant="outline"
-            className={cn("w-full shrink-0 justify-start font-normal min-[360px]:w-40 sm:w-48", selected && "border-foreground")}
+            className={cn("w-full shrink-0 justify-start font-normal min-[360px]:w-40 sm:w-auto sm:max-w-48", selected && "border-foreground")}
             aria-label={selected ? `${t("label")}: ${selected.name}` : t("label")}
           >
             <UserSearchIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />

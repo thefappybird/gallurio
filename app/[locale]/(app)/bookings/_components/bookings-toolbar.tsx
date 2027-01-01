@@ -260,10 +260,10 @@ export function BookingsToolbar({
   }, [q, pushParams]);
 
   return (
-    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between mb-2">
+    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center mb-2">
       <div
         data-testid="booking-filter-controls"
-        className="flex min-w-0 flex-1 flex-wrap items-center gap-3"
+        className="flex min-w-0 flex-1 flex-wrap items-center gap-3 sm:contents"
       >
         <div className="relative w-full min-[420px]:w-64 sm:w-80">
           <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -354,7 +354,7 @@ export function BookingsToolbar({
         </div>
       </div>
 
-      <div className="flex min-w-0 w-full flex-wrap items-center gap-2 sm:w-auto">
+      <div className="flex min-w-0 w-full flex-wrap items-center gap-2 sm:ms-auto sm:w-auto">
         <ClearFiltersButton
           paramKeys={["q", "client", "status", "includeCancelled", "showPast", "from", "to"]}
         />

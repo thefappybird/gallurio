@@ -104,7 +104,7 @@ function MenuPreview({
   const tSidebar = useTranslations("app.sidebar");
   const tNotif = useTranslations("app.notifications");
   const locale = useLocale();
-  const row = "flex items-center gap-2 p-2 text-sm";
+  const row = "flex h-8 items-center gap-2 px-2 text-sm";
 
   return (
     <aside
@@ -132,7 +132,7 @@ function MenuPreview({
             </span>
           </li>
         ))}
-        <li className={cn(row, "mt-1 border-t border-sidebar-border pt-3")}>
+        <li className={cn(row, "mt-1 h-10 border-t border-sidebar-border pt-2")}>
           <SettingsIcon className="size-5 shrink-0" aria-hidden />
           <span className="truncate">{tSidebar("settings")}</span>
         </li>
