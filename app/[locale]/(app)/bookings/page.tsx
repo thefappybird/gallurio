@@ -2,7 +2,8 @@ import { requireOrg } from "@/lib/auth/requireOrg";
 import { resolveBookingTeamScope } from "@/lib/auth/bookingTeamScope";
 import { getBookingTeamOptions } from "./_data/team-options";
 import { connectDB } from "@/lib/db/mongoose";
-import type { BookingDoc } from "@/lib/db/models";
+import { Client, type BookingDoc } from "@/lib/db/models";
+import { isObjectIdOrHexString } from "mongoose";
 import { setRequestLocale } from "next-intl/server";
 import { getAppTranslations } from "@/lib/vocabulary/appTranslations";
 import type { Metadata } from "next";
@@ -66,6 +67,7 @@ type SearchParams = {
   time?: string;
   status?: string;
   q?: string;
+  client?: string;
   from?: string;
   to?: string;
   includeCancelled?: string;
@@ -163,6 +165,12 @@ async function BookingsContent({
       ? sp.team.split(",").map((s) => s.trim()).filter(Boolean)
       : [];
   const selectedTeamIds = requestedTeamIds.filter((id) => teamOptions.some((o) => o.id === id));
+  // `?client` narrows to one client. Like a team id, one from outside the
+  // workspace is ignored rather than trusted.
+  const clientDoc = isObjectIdOrHexString(sp.client)
+    ? await Client.findOne({ _id: sp.client, workspaceId: workspace._id }).select({ name: 1 }).lean()
+    : null;
+  const selectedClient = clientDoc ? { id: clientDoc._id.toString(), name: clientDoc.name } : null;
   // Calendar candles are always colored by team (the team legend is the calendar
   // filter + color key); status is shown per-candle via a status pill. The map
   // carries ACTIVE teams' colors; inactive teams fall through to the calendar's
@@ -203,6 +211,7 @@ async function BookingsContent({
   const filters = {
     status: sp.status ?? null,
     q: sp.q ?? null,
+    clientId: clientDoc?._id ?? null,
     from: sp.from ? new Date(sp.from) : null,
     to: sp.to ? new Date(sp.to) : null,
     includeCancelled: toggleFlags.includeCancelled,
@@ -214,6 +223,7 @@ async function BookingsContent({
   };
   const hasFilters = Boolean(
     sp.q ||
+    selectedClient ||
     (sp.status && sp.status !== "all") ||
     sp.from ||
     sp.to ||
@@ -346,6 +356,7 @@ async function BookingsContent({
               defaultTeamId={defaultTeamId}
               teams={teamOptions}
               selectedTeams={selectedTeamIds}
+              selectedClient={selectedClient}
               writableTeams={writableTeams}
               isOwner={role === "owner"}
               initialInvoiceTheme={invoiceTheme}
@@ -367,6 +378,7 @@ async function BookingsContent({
               defaultTeamId={defaultTeamId}
               teams={teamOptions}
               selectedTeams={selectedTeamIds}
+              selectedClient={selectedClient}
               writableTeams={writableTeams}
               isOwner={role === "owner"}
               initialInvoiceTheme={invoiceTheme}

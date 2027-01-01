@@ -32,6 +32,14 @@
       "searchLabel": "Maghanap ng mga portfolio",
       "searchPlaceholder": "Maghanap ayon sa pangalan",
       "filterLabel": "I-filter ayon sa kategorya",
+      "country": {
+        "label": "I-filter ayon sa bansa",
+        "all": "Lahat ng bansa",
+        "search": "Maghanap ng bansa",
+        "empty": "Walang nahanap na bansa",
+        "selected": "{count, plural, one {# bansa} other {# na bansa}}",
+        "clear": "I-clear ang mga bansa"
+      },
       "all": "Lahat",
       "count": "{count, plural, one {# portfolio ang ipinapakita} other {# portfolio ang ipinapakita}}",
       "loading": "Naglo-load ng mga portfolio",
@@ -42,7 +50,7 @@
       },
       "noResults": {
         "title": "Walang tumugmang portfolio",
-        "body": "Subukan ang ibang paghahanap, o i-clear ang kategorya.",
+        "body": "Subukan ang ibang paghahanap, o i-clear ang mga filter.",
         "clear": "I-clear ang mga filter"
       },
       "loadMore": "Magpakita pa ng mga portfolio",
@@ -1111,6 +1119,14 @@
         "calendar": "Kalendaryo",
         "inquiriesToggle": "Toggle ng view ng %inquiries%"
       },
+      "clientFilter": {
+        "label": "Hanapin ang %client%",
+        "search": "Maghanap ng pangalan ng %client%",
+        "all": "Lahat ng %client%",
+        "empty": "Walang nahanap na %client%",
+        "loading": "Nilo-load ang %clients%",
+        "error": "Hindi ma-load ang %clients%. Subukan ulit."
+      },
       "toolbar": {
         "search": "Maghanap ng %booking%",
         "statusAll": "Lahat ng status",
@@ -1153,7 +1169,7 @@
       },
       "import": {
         "title": "Mag-import ng %bookings%",
-        "dropzone": "Mag-drop ng CSV o XLSX file dito, o mag-click para pumili",
+        "dropzone": "Mag-drop ng CSV, XLSX, o ICS file dito, o mag-click para pumili",
         "dropzoneActive": "I-drop para mag-upload",
         "templateCsv": "I-download ang CSV template",
         "templateXlsx": "I-download ang XLSX template",
@@ -1168,7 +1184,8 @@
         "noValidRows": "Walang valid na row para i-import. Ayusin ang mga error sa itaas.",
         "success": "Matagumpay na na-import ang {bookings} %booking% at {shifts} shift.",
         "partialSuccess": "Na-import ang {count} %booking%(s). Hindi na-import ang {failed} row(s).",
-        "parseError": "Hindi mabasa ang file. Siguraduhing valid na CSV o XLSX file ito.",
+        "parseError": "Hindi mabasa ang file. Siguraduhing valid na CSV, XLSX, o ICS file ito.",
+        "icsHint": "Mga calendar file (.ics): idinaragdag ang mga umuulit na event mula isang taon na ang nakaraan hanggang isang taon mula ngayon. Kapag walang bisita ang event, ang pamagat nito ang gagamiting pangalan ng %client%.",
         "missingClientName": "Walang pangalan ng %client%. Magdagdag ng pangalan bago i-import ang row na ito.",
         "intake": {
           "oldExcel": "Lumang Excel file ito. I-save ito bilang .xlsx at subukan ulit.",
@@ -1177,6 +1194,7 @@
           "tooManyRows": "May {count} na row ang file na ito. Mag-import ng hanggang {max} sa isang pagkakataon — hatiin ito sa mas maliliit na file.",
           "empty": "Walang laman ang file na ito.",
           "noRows": "May nakita kaming mga header ng column pero walang row sa ilalim ng mga ito.",
+          "noEvents": "Wala kaming nakitang event na mai-import sa calendar file na ito.",
           "offline": "Hindi ma-upload ang file. Suriin ang koneksyon mo at subukan ulit."
         },
         "crossesMidnight": "Ang simula at katapusan ay dapat sa iisang araw sa timezone ng workspace ({tz}).",
@@ -1930,7 +1948,10 @@
           "matchHint": "Sinusunod ang uri ng negosyo ng workspace mo, ngayon ay {preset}. Kapag nagbago ang uri ng negosyo, susunod ang mga salita.",
           "previewTitle": "Preview ng menu",
           "previewing": "Pino-preview: {preset}",
-          "error": "Hindi ma-update ang bokabularyo. Ibinalik ang dating mga salita. Subukan ulit.",
+          "save": "I-save ang mga pagbabago",
+          "discard": "I-discard",
+          "unsaved": "Magbabago lang ang menu mo kapag nag-save ka.",
+          "error": "Hindi ma-update ang bokabularyo. Walang nabago. Subukan ulit.",
           "presets": {
             "standard": "Standard",
             "photographer": "Photographer",
@@ -2701,6 +2722,7 @@
           "discoverLabel": "I-list sa Discover",
           "discoverWarnListTitle": "Ililista ang iyong portfolio sa Discover",
           "discoverWarnListBody": "Mahahanap ito ng sinumang nagba-browse sa Discover page ng Gallurio.",
+          "discoverHint": "Ang Discover ay ang pampublikong direktoryo ng mga portfolio ng Gallurio. I-on ito para mahanap ng mga nagba-browse ang page mo. Kapag naka-off, live pa rin ang page mo, pero mahahanap lang ito ng may link o sa search engine.",
           "discoverWarnUnlistTitle": "Aalisin ang iyong portfolio sa Discover",
           "discoverWarnUnlistBody": "Mananatili itong live sa pampublikong link nito, pero hindi na ito lalabas sa Discover page.",
           "confirmAndList": "I-publish at i-list sa Discover",

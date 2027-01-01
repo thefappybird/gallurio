@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { enMessages } from "@/test-utils/render";
 import { MARKETING_CLIENT_MESSAGE_KEYS, pickMessages } from "@/lib/i18n/clientMessages";
@@ -28,6 +28,7 @@ const base = {
   initialItems: [card("a", "Alpha Studio"), card("b", "Beta Films")],
   initialCursor: null,
   initialCategory: null,
+  initialCountries: [] as string[],
   initialQuery: "",
   initialDetail: null,
 };
@@ -133,6 +134,38 @@ describe("DiscoverGrid", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(replace).toHaveBeenCalledWith("/discover", { scroll: false });
     expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("filters by several searched countries and keeps them alongside the other filters", async () => {
+    renderWithProviders(<DiscoverGrid {...base} initialCategory="venue" />);
+    fireEvent.click(screen.getByRole("button", { name: "Filter by country: All countries" }));
+
+    const box = await screen.findByRole("combobox", { name: "Search countries" });
+    fireEvent.change(box, { target: { value: "phil" } });
+    const list = screen.getByRole("listbox", { name: "Filter by country" });
+    expect(within(list).getAllByRole("option")).toHaveLength(1);
+    fireEvent.click(within(list).getByRole("option", { name: "Philippines" }));
+    expect(replace).toHaveBeenLastCalledWith("/discover?category=venue&country=PH", { scroll: false });
+
+    fireEvent.change(box, { target: { value: "singapore" } });
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(replace).toHaveBeenLastCalledWith("/discover?category=venue&country=PH%2CSG", { scroll: false });
+    expect(screen.getByRole("button", { name: "Filter by country: 2 countries", hidden: true })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear countries" }));
+    expect(replace).toHaveBeenLastCalledWith("/discover?category=venue", { scroll: false });
+  });
+
+  it("sends the country filter when loading more", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ items: [], nextCursor: null }) });
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      renderWithProviders(<DiscoverGrid {...base} initialCursor="c1" initialCountries={["PH", "SG"]} />);
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: "Load more portfolios" })));
+      expect(fetchMock).toHaveBeenCalledWith("/api/public/discover?cursor=c1&country=PH%2CSG");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("reflects a chip click in the URL and marks the chip pressed", () => {

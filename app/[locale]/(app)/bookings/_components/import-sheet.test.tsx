@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { screen, fireEvent, waitFor, act, within } from "@testing-library/react";
 import { renderWithProviders } from "@/test-utils/render";
 import { StrictMode } from "react";
 import { ImportSheet } from "./import-sheet";
@@ -141,6 +141,70 @@ describe("ImportSheet", () => {
     renderDialog();
     expect(screen.getByTestId("import-upload-step")).toHaveClass("min-h-full");
     expect(screen.getByRole("button", { name: /drop.*csv.*xlsx/i })).toHaveClass("flex-1");
+  });
+
+  it("imports events from an .ics calendar file", async () => {
+    renderDialog();
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", "UID:1",
+      "DTSTART:20260615T010000Z", "DTEND:20260615T100000Z", "SUMMARY:Garden wedding",
+      "ATTENDEE;CN=Ana Cruz:mailto:ana@example.com", "END:VEVENT", "END:VCALENDAR",
+    ].join("\r\n");
+    fireEvent.change(document.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [new File([ics], "shoots.ics", { type: "text/calendar" })] },
+    });
+    expect(await screen.findByText(/1 row\(s\) found/i)).toBeInTheDocument();
+    expect(screen.getAllByText("Ana Cruz").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: /^import 1 /i })).toBeEnabled();
+  });
+
+  it("explains an .ics file that holds no events or can't be read", async () => {
+    renderDialog();
+    const pick = (text: string) =>
+      fireEvent.change(document.querySelector('input[type="file"]') as HTMLInputElement, {
+        target: { files: [new File([text], "x.ics")] },
+      });
+    pick("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR");
+    expect(await screen.findByText(/no events to import/i)).toBeInTheDocument();
+    pick("not a calendar");
+    expect(await screen.findByText(/could not read this file/i)).toBeInTheDocument();
+  });
+
+  it("moves between steps from the step rail, but not past what is ready", async () => {
+    const restore = mockFileReader(VALID_CSV);
+    try {
+      renderDialog();
+      const stepButton = (name: string) =>
+        screen.getByRole("button", { name: new RegExp(`^Step \\d of 3: ${name}$`) });
+      expect(stepButton("Match columns")).toBeDisabled();
+      expect(stepButton("Review")).toBeDisabled();
+
+      await uploadCsv(VALID_CSV);
+      expect(stepButton("Review")).toHaveAttribute("aria-current", "step");
+      fireEvent.click(stepButton("Match columns"));
+      expect(stepButton("Match columns")).toHaveAttribute("aria-current", "step");
+      fireEvent.click(stepButton("Upload"));
+      expect(screen.getByTestId("import-upload-step")).toBeInTheDocument();
+      fireEvent.click(stepButton("Review"));
+      expect(screen.getByText(/row\(s\) found/i)).toBeInTheDocument();
+    } finally {
+      restore();
+    }
+  });
+
+  it("keeps the footer buttons together with the message on its own row", async () => {
+    const restore = mockFileReader(INVALID_CSV);
+    try {
+      renderDialog();
+      await uploadCsv(INVALID_CSV);
+      const footer = screen.getByTestId("import-footer");
+      const message = within(footer).getByText(/no valid rows/i);
+      expect(message.parentElement).toBe(footer);
+      expect(footer.firstElementChild).toContainElement(screen.getByRole("button", { name: "Back" }));
+      expect(footer.lastElementChild).toBe(message);
+    } finally {
+      restore();
+    }
   });
 
   it("closes when cancel is clicked", () => {

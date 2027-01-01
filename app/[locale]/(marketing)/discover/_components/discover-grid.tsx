@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { collectGoogleFontFamilies } from "@/lib/page-builder/fonts";
 import { GoogleFontLinks } from "@/lib/page-builder/GoogleFontLinks";
 import type { BusinessType, DiscoverCard, DiscoverDetail } from "@/lib/db/queries/discover";
+import { CountryFilter } from "./country-filter";
 import { DiscoverDialog } from "./discover-dialog";
 import { SignupDialog } from "./signup-dialog";
 import { DiscoverTile } from "./discover-tile";
@@ -16,6 +17,7 @@ type Props = {
   initialItems: DiscoverCard[];
   initialCursor: string | null;
   initialCategory: BusinessType | null;
+  initialCountries: string[];
   initialQuery: string;
   initialDetail: DiscoverDetail | null;
 };
@@ -37,13 +39,14 @@ const SKELETON_RATIOS = ["4/5", "1/1", "3/4", "5/6", "1/1", "4/5", "3/4", "4/3"]
 const COLUMNS = "columns-2 gap-4 min-[760px]:columns-3 min-[760px]:gap-5 min-[1100px]:columns-4";
 const COLUMN_ITEM = "mb-4 break-inside-avoid min-[760px]:mb-5";
 
-export function DiscoverGrid({ initialItems, initialCursor, initialCategory, initialQuery, initialDetail }: Props) {
+export function DiscoverGrid({ initialItems, initialCursor, initialCategory, initialCountries, initialQuery, initialDetail }: Props) {
   const t = useTranslations("marketing.discover");
   const tCategory = useTranslations("publicPage.seoDefaults");
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   const [category, setCategory] = useState(initialCategory);
+  const [countries, setCountries] = useState(initialCountries);
   const [query, setQuery] = useState(initialQuery);
 
   // Server-rendered page (filters live in the URL); "Load more" appends client-side.
@@ -73,7 +76,9 @@ export function DiscoverGrid({ initialItems, initialCursor, initialCategory, ini
   const [detailError, setDetailError] = useState(false);
   const detailRun = useRef(0);
 
+  // Latest picks, so a debounced search navigates with them and not stale ones.
   const categoryRef = useRef(initialCategory);
+  const countriesRef = useRef(initialCountries);
   const searchTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(searchTimer.current), []);
 
@@ -114,6 +119,7 @@ export function DiscoverGrid({ initialItems, initialCursor, initialCategory, ini
     setLoadError(false);
     const params = new URLSearchParams({ cursor });
     if (initialCategory) params.set("category", initialCategory);
+    if (initialCountries.length) params.set("country", initialCountries.join(","));
     if (initialQuery.trim()) params.set("q", initialQuery.trim());
     try {
       const res = await fetch(`/api/public/discover?${params}`);
@@ -132,6 +138,7 @@ export function DiscoverGrid({ initialItems, initialCursor, initialCategory, ini
   function navigate(nextCategory: BusinessType | null, nextQuery: string) {
     const params = new URLSearchParams();
     if (nextCategory) params.set("category", nextCategory);
+    if (countriesRef.current.length) params.set("country", countriesRef.current.join(","));
     if (nextQuery) params.set("q", nextQuery);
     const search = params.toString();
     startTransition(() => router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false }));
@@ -144,6 +151,13 @@ export function DiscoverGrid({ initialItems, initialCursor, initialCategory, ini
     navigate(next, query.trim());
   }
 
+  function pickCountries(next: string[]) {
+    window.clearTimeout(searchTimer.current);
+    countriesRef.current = next;
+    setCountries(next);
+    navigate(categoryRef.current, query.trim());
+  }
+
   function search(value: string) {
     setQuery(value);
     window.clearTimeout(searchTimer.current);
@@ -153,12 +167,14 @@ export function DiscoverGrid({ initialItems, initialCursor, initialCategory, ini
   function clearFilters() {
     window.clearTimeout(searchTimer.current);
     categoryRef.current = null;
+    countriesRef.current = [];
     setCategory(null);
+    setCountries([]);
     setQuery("");
     navigate(null, "");
   }
 
-  const filtered = category !== null || query.trim() !== "";
+  const filtered = category !== null || countries.length > 0 || query.trim() !== "";
   const chip =
     "h-9 shrink-0 cursor-pointer rounded-[var(--radius)] border border-border px-3.5 text-sm font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground motion-reduce:transition-none";
 
@@ -170,7 +186,8 @@ export function DiscoverGrid({ initialItems, initialCursor, initialCategory, ini
       <GoogleFontLinks families={googleFamilies} />
       <div className="grid gap-4 border-b border-border pb-4">
         <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full max-w-sm">
+        <div className="flex w-full flex-col gap-3 sm:max-w-xl sm:flex-row">
+        <div className="relative w-full sm:max-w-sm">
           <label htmlFor="discover-search" className="sr-only">
             {t("searchLabel")}
           </label>
@@ -184,6 +201,8 @@ export function DiscoverGrid({ initialItems, initialCursor, initialCategory, ini
             autoComplete="off"
             className="h-10 w-full rounded-[var(--radius)] border border-border bg-card ps-9 pe-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
           />
+        </div>
+        <CountryFilter selected={countries} onChange={pickCountries} />
         </div>
         <SignupDialog />
         </div>

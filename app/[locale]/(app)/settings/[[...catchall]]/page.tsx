@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import { getAppTranslations } from "@/lib/vocabulary/appTranslations";
 import type { Metadata } from "next";
 import {
@@ -79,12 +79,13 @@ export default async function SettingsCatchallPage({
 
   // Independent reads: MFA state, auth methods, active draft, tab labels and
   // pricing (billing panel is preloaded client-side, so it is always needed).
-  const [userDoc, { hasOAuth }, draftId, t, proPricing] = await Promise.all([
+  const [userDoc, { hasOAuth }, draftId, t, proPricing, messages] = await Promise.all([
     User.findOne({ workosUserId: userId }).lean(),
     getAuthMethods(userId),
     resolveActiveDraftId(workspace._id),
     getAppTranslations("app.settings.tabs"),
     getDisplayPricing(),
+    getMessages(),
   ]);
   const mfaEnabled = userDoc?.mfaEnabled ?? false;
 
@@ -191,6 +192,7 @@ export default async function SettingsCatchallPage({
               businessPreset={resolveVocabularyPreset({
                 businessType: workspace.businessType,
               })}
+              menuTemplates={messages.app.sidebar}
             />
           ),
         },

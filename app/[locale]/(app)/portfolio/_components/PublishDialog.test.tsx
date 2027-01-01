@@ -226,6 +226,13 @@ describe("PublishDialog", () => {
     ).toBeInTheDocument();
   });
 
+  it("explains what listing on Discover does from an info button beside the switch", async () => {
+    renderDialog();
+    const hint = screen.getByRole("button", { name: /public directory of portfolios/i });
+    fireEvent.focus(hint);
+    await waitFor(() => expect(screen.getByText(/public directory of portfolios/i)).toBeInTheDocument());
+  });
+
   it("passes the toggle value to onConfirm", async () => {
     const onConfirm = vi.fn().mockResolvedValue(undefined);
     renderDialog({

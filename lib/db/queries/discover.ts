@@ -195,7 +195,7 @@ function toCard(row: ListedRow): DiscoverCard {
 }
 
 export async function listDiscoverPortfolios(
-  opts: { cursor?: string | null; category?: BusinessType; q?: string; limit?: number; now?: Date } = {}
+  opts: { cursor?: string | null; category?: BusinessType; countries?: string[]; q?: string; limit?: number; now?: Date } = {}
 ): Promise<{
   items: DiscoverCard[];
   nextCursor: string | null;
@@ -209,6 +209,7 @@ export async function listDiscoverPortfolios(
       $match: {
         ...listedMatch(now),
         ...(opts.category ? { businessType: opts.category } : {}),
+        ...(opts.countries?.length ? { country: { $in: opts.countries } } : {}),
         ...nameMatch(opts.q),
         ...cursorMatch(opts.cursor),
       },

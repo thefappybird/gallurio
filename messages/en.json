@@ -32,6 +32,14 @@
       "searchLabel": "Search portfolios",
       "searchPlaceholder": "Search by name",
       "filterLabel": "Filter by category",
+      "country": {
+        "label": "Filter by country",
+        "all": "All countries",
+        "search": "Search countries",
+        "empty": "No countries found",
+        "selected": "{count, plural, one {# country} other {# countries}}",
+        "clear": "Clear countries"
+      },
       "all": "All",
       "count": "{count, plural, one {# portfolio shown} other {# portfolios shown}}",
       "loading": "Loading portfolios",
@@ -42,7 +50,7 @@
       },
       "noResults": {
         "title": "No portfolios match",
-        "body": "Try a different search, or clear the category.",
+        "body": "Try a different search, or clear the filters.",
         "clear": "Clear filters"
       },
       "loadMore": "Load more portfolios",
@@ -1111,6 +1119,14 @@
         "calendar": "Calendar",
         "inquiriesToggle": "%Inquiries% view toggle"
       },
+      "clientFilter": {
+        "label": "Find a %client%",
+        "search": "Search %client% names",
+        "all": "All %clients%",
+        "empty": "No %clients% found",
+        "loading": "Loading %clients%",
+        "error": "Couldn't load %clients%. Try again."
+      },
       "toolbar": {
         "search": "Search %bookings%",
         "statusAll": "All statuses",
@@ -1153,7 +1169,7 @@
       },
       "import": {
         "title": "Import %bookings%",
-        "dropzone": "Drop a CSV or XLSX file here, or click to select",
+        "dropzone": "Drop a CSV, XLSX, or ICS file here, or click to select",
         "dropzoneActive": "Drop to upload",
         "templateCsv": "Download CSV template",
         "templateXlsx": "Download XLSX template",
@@ -1168,7 +1184,8 @@
         "noValidRows": "No valid rows to import. Fix the errors above.",
         "success": "{bookings, plural, one {# %booking%} other {# %bookings%}} and {shifts, plural, one {# shift} other {# shifts}} imported successfully.",
         "partialSuccess": "Imported {count} %booking%(s). {failed} row(s) could not be imported.",
-        "parseError": "Could not read this file. Make sure it's a valid CSV or XLSX file.",
+        "parseError": "Could not read this file. Make sure it's a valid CSV, XLSX, or ICS file.",
+        "icsHint": "Calendar files (.ics): repeating events are added from one year back to one year ahead. Where an event has no guest, its title is used as the %client% name.",
         "missingClientName": "%Client% name is missing. Add a name before importing this row.",
         "intake": {
           "oldExcel": "This is an older Excel file. Save it as .xlsx and try again.",
@@ -1177,6 +1194,7 @@
           "tooManyRows": "This file has {count} rows. Import up to {max} at a time — split it into smaller files.",
           "empty": "This file is empty.",
           "noRows": "We found column headers but no rows under them.",
+          "noEvents": "We found no events to import in this calendar file.",
           "offline": "Couldn't upload the file. Check your connection and try again."
         },
         "crossesMidnight": "Start and end must fall on the same day in your workspace timezone ({tz}).",
@@ -1930,7 +1948,10 @@
           "matchHint": "Follows your workspace's business type, now {preset}. If the business type changes, the words follow.",
           "previewTitle": "Menu preview",
           "previewing": "Previewing {preset}",
-          "error": "Couldn't update the vocabulary. Your previous words are back. Try again.",
+          "save": "Save changes",
+          "discard": "Discard",
+          "unsaved": "Your menu changes only after you save.",
+          "error": "Couldn't update the vocabulary. Nothing has changed. Try again.",
           "presets": {
             "standard": "Standard",
             "photographer": "Photographer",
@@ -2701,6 +2722,7 @@
           "discoverLabel": "List on Discover",
           "discoverWarnListTitle": "Your portfolio will be listed on Discover",
           "discoverWarnListBody": "Anyone browsing the Gallurio Discover page will be able to find it.",
+          "discoverHint": "Discover is Gallurio's public directory of portfolios. Turn this on so people browsing it can find your page. Turn it off and your page stays live, but only people with the link or a search engine will find it.",
           "discoverWarnUnlistTitle": "Your portfolio will be removed from Discover",
           "discoverWarnUnlistBody": "It stays live at its public link, but no longer appears on the Discover page.",
           "confirmAndList": "Publish and list on Discover",

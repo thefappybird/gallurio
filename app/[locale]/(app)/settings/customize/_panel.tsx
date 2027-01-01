@@ -6,31 +6,31 @@ import { useTranslations } from "next-intl";
 import { useLocale } from "next-intl";
 import { toast } from "sonner";
 import {
+  BellIcon,
   Brush,
   Camera,
-  CalendarCheck,
   Check,
   ClipboardList,
-  Contact,
   Layers,
   Link2,
   Loader2,
   Lock,
-  MessageSquare,
   Music,
   Scissors,
+  SettingsIcon,
   Building2,
-  Users,
   Utensils,
   type LucideIcon,
 } from "lucide-react";
+import { MEMBER_NAV, OWNER_NAV } from "@/components/app/app-nav";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { applyVocabularyToString } from "@/lib/vocabulary/apply";
 import {
   getTerms,
   VOCABULARY_CONCEPTS,
   VOCABULARY_LOCALES,
   VOCABULARY_PRESET_IDS,
-  type VocabularyConcept,
   type VocabularyLocale,
   type VocabularyPresetId,
 } from "@/lib/vocabulary/presets";
@@ -57,11 +57,14 @@ const PRESET_ICONS: Record<VocabularyPresetId, LucideIcon> = {
   artists: Brush,
 };
 
-const CONCEPT_ICONS: Record<VocabularyConcept, LucideIcon> = {
-  inquiry: MessageSquare,
-  booking: CalendarCheck,
-  client: Contact,
-  team: Users,
+/** `app.sidebar` strings with their vocabulary %tokens% still in place. */
+type MenuTemplates = Record<"inquiries" | "bookings" | "clients" | "teams", string>;
+
+const DEFAULT_MENU_TEMPLATES: MenuTemplates = {
+  inquiries: "%Inquiries%",
+  bookings: "%Bookings%",
+  clients: "%Clients%",
+  teams: "%Teams%",
 };
 
 // Radio value for the "Match business type" card (stored as null).
@@ -82,16 +85,72 @@ interface CustomizePanelProps {
   vocabularyPreset?: VocabularyPresetId | null;
   /** Preset the business type resolves to (shown on the "Match" card). */
   businessPreset?: VocabularyPresetId;
+  menuTemplates?: MenuTemplates;
+}
+
+/** Look-alike of the app sidebar, worded with `preset`. Presentational: nothing in it is a link. */
+function MenuPreview({
+  role,
+  preset,
+  status,
+  templates,
+}: {
+  role: "owner" | "staff";
+  preset: VocabularyPresetId;
+  status: string;
+  templates: MenuTemplates;
+}) {
+  const t = useTranslations("app.settings.customize.vocabulary");
+  const tSidebar = useTranslations("app.sidebar");
+  const tNotif = useTranslations("app.notifications");
+  const locale = useLocale();
+  const row = "flex items-center gap-2 p-2 text-sm";
+
+  return (
+    <aside
+      aria-label={t("previewTitle")}
+      className="flex flex-col border border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-4"
+    >
+      <div className="flex flex-col gap-0.5 border-b border-sidebar-border px-4 py-3">
+        <h3 className="text-sm font-semibold">{t("previewTitle")}</h3>
+        <p aria-live="polite" className="text-xs text-sidebar-foreground/70">
+          {status}
+        </p>
+      </div>
+      <ul className="flex flex-col gap-1 p-2" data-testid="vocabulary-preview">
+        <li className={row}>
+          <BellIcon className="size-5 shrink-0" aria-hidden />
+          <span className="truncate">{tNotif("bell")}</span>
+        </li>
+        {(role === "owner" ? OWNER_NAV : MEMBER_NAV).map(({ href, labelKey, icon: Icon }) => (
+          <li key={href} className={row}>
+            <Icon className="size-5 shrink-0" aria-hidden />
+            <span className="truncate">
+              {labelKey in templates
+                ? applyVocabularyToString(templates[labelKey as keyof MenuTemplates], locale, preset)
+                : tSidebar(labelKey)}
+            </span>
+          </li>
+        ))}
+        <li className={cn(row, "mt-1 border-t border-sidebar-border pt-3")}>
+          <SettingsIcon className="size-5 shrink-0" aria-hidden />
+          <span className="truncate">{tSidebar("settings")}</span>
+        </li>
+      </ul>
+    </aside>
+  );
 }
 
 function VocabularySection({
   role,
   initialPreset,
   businessPreset,
+  menuTemplates,
 }: {
   role: "owner" | "staff";
   initialPreset: VocabularyPresetId | null;
   businessPreset: VocabularyPresetId;
+  menuTemplates: MenuTemplates;
 }) {
   const t = useTranslations("app.settings.customize.vocabulary");
   const locale = toLocale(useLocale());
@@ -99,15 +158,17 @@ function VocabularySection({
   const isOwner = role === "owner";
 
   const [stored, setStored] = useState<VocabularyPresetId | null>(initialPreset);
-  const [pendingValue, setPendingValue] = useState<RadioValue | null>(null);
+  // The choice being tried out. Only Save turns it into the workspace's words.
+  const [draft, setDraft] = useState<VocabularyPresetId | null>(initialPreset);
   const [isPending, startTransition] = useTransition();
   const [preview, setPreview] = useState<VocabularyPresetId | null>(null);
   const [focusIdx, setFocusIdx] = useState<number | null>(null);
 
   const values: RadioValue[] = [MATCH, ...VOCABULARY_PRESET_IDS];
-  const checkedValue: RadioValue = stored ?? MATCH;
-  const effective = stored ?? businessPreset;
-  const shown = preview ?? effective;
+  const checkedValue: RadioValue = draft ?? MATCH;
+  const dirty = draft !== stored;
+  const current = stored ?? businessPreset;
+  const shown = preview ?? draft ?? businessPreset;
   const tabStop = focusIdx ?? values.indexOf(checkedValue);
 
   function words(preset: VocabularyPresetId): string[] {
@@ -115,20 +176,19 @@ function VocabularySection({
   }
 
   function choose(value: RadioValue) {
-    if (!isOwner || isPending || value === checkedValue) return;
-    const original = stored;
-    const next = value === MATCH ? null : value;
-    setPendingValue(value);
-    setStored(next);
+    if (!isOwner || isPending) return;
+    setDraft(value === MATCH ? null : value);
     setPreview(null);
+  }
+
+  function save() {
     startTransition(async () => {
-      const result = await updateVocabularyPresetAction(next);
-      setPendingValue(null);
+      const result = await updateVocabularyPresetAction(draft);
       if ("error" in result) {
-        setStored(original);
         toast.error(t("error"));
         return;
       }
+      setStored(draft);
       router.refresh();
     });
   }
@@ -176,107 +236,112 @@ function VocabularySection({
         </div>
       )}
 
-      <div
-        role="radiogroup"
-        aria-labelledby="vocab-heading"
-        aria-busy={isPending ? "true" : undefined}
-        className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
-      >
-        {values.map((value, i) => {
-          const checked = value === checkedValue;
-          const showSpinner = isPending && pendingValue === value;
-          const isMatch = value === MATCH;
-          const Icon = isMatch ? Link2 : PRESET_ICONS[value];
-          const wordsOf = isMatch ? null : words(value);
-          const previewId = isMatch ? businessPreset : value;
-          return (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={checked}
-              disabled={!isOwner || (isPending && !showSpinner)}
-              tabIndex={i === tabStop ? 0 : -1}
-              onClick={() => choose(value)}
-              onKeyDown={(e) => onKeyDown(e, i)}
-              onFocus={() => {
-                setFocusIdx(i);
-                if (isOwner) setPreview(previewId === effective ? null : previewId);
-              }}
-              onBlur={() => setPreview(null)}
-              onMouseEnter={() => isOwner && setPreview(previewId === effective ? null : previewId)}
-              onMouseLeave={() => setPreview(null)}
-              className={cn(
-                cardBase,
-                isMatch ? "items-center sm:col-span-2 lg:col-span-3" : "flex-col",
-                checked ? "border-foreground" : "border-border",
-                isOwner && !checked && "hover:border-muted-foreground",
-                !isOwner && !checked && "opacity-60"
-              )}
-            >
-              <span className={cn("flex items-center gap-2 font-semibold", isMatch && "shrink-0")}>
-                <span className="grid size-7 place-items-center rounded-sm bg-muted">
-                  <Icon className="size-4" aria-hidden />
-                </span>
-                {isMatch ? null : t(`presets.${value}`)}
-              </span>
-              {isMatch ? (
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="font-semibold">{t("matchTitle")}</span>
-                  <span className="text-muted-foreground">
-                    {t("matchHint", { preset: t(`presets.${businessPreset}`) })}
-                  </span>
-                </span>
-              ) : (
-                <span className="text-muted-foreground">
-                  {wordsOf!.map((w, k) => (
-                    <span key={k}>
-                      {k > 0 && " · "}
-                      <span className="capitalize">{w}</span>
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+        <div className="flex flex-col gap-4">
+          <div
+            role="radiogroup"
+            aria-labelledby="vocab-heading"
+            aria-busy={isPending ? "true" : undefined}
+            className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3"
+          >
+            {values.map((value, i) => {
+              const checked = value === checkedValue;
+              const isMatch = value === MATCH;
+              const Icon = isMatch ? Link2 : PRESET_ICONS[value];
+              const wordsOf = isMatch ? null : words(value);
+              const previewId = isMatch ? businessPreset : value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={checked}
+                  disabled={!isOwner || isPending}
+                  tabIndex={i === tabStop ? 0 : -1}
+                  onClick={() => choose(value)}
+                  onKeyDown={(e) => onKeyDown(e, i)}
+                  onFocus={() => {
+                    setFocusIdx(i);
+                    if (isOwner) setPreview(previewId);
+                  }}
+                  onBlur={() => setPreview(null)}
+                  onMouseEnter={() => isOwner && setPreview(previewId)}
+                  onMouseLeave={() => setPreview(null)}
+                  className={cn(
+                    cardBase,
+                    isMatch ? "items-center sm:col-span-2 xl:col-span-3" : "flex-col",
+                    checked ? "border-foreground" : "border-border",
+                    isOwner && !checked && "hover:border-muted-foreground",
+                    !isOwner && !checked && "opacity-60"
+                  )}
+                >
+                  <span className={cn("flex items-center gap-2 font-semibold", isMatch && "shrink-0")}>
+                    <span className="grid size-7 place-items-center rounded-sm bg-muted">
+                      <Icon className="size-4" aria-hidden />
                     </span>
-                  ))}
-                </span>
-              )}
-              <span
-                aria-hidden
-                className={cn(
-                  "grid size-[18px] shrink-0 place-items-center rounded-full border",
-                  isMatch ? "ms-auto" : "absolute end-3 top-3",
-                  checked ? "border-brand bg-brand text-brand-foreground" : "border-border"
-                )}
-              >
-                {showSpinner ? (
-                  <Loader2 className="size-3 animate-spin" />
-                ) : (
-                  checked && <Check className="size-3" />
-                )}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                    {isMatch ? null : t(`presets.${value}`)}
+                  </span>
+                  {isMatch ? (
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="font-semibold">{t("matchTitle")}</span>
+                      <span className="text-muted-foreground">
+                        {t("matchHint", { preset: t(`presets.${businessPreset}`) })}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground">
+                      {wordsOf!.map((w, k) => (
+                        <span key={k}>
+                          {k > 0 && " · "}
+                          <span className="capitalize">{w}</span>
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "grid size-[18px] shrink-0 place-items-center rounded-full border",
+                      isMatch ? "ms-auto" : "absolute end-3 top-3",
+                      checked ? "border-brand bg-brand text-brand-foreground" : "border-border"
+                    )}
+                  >
+                    {checked && <Check className="size-3" />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-      <div
-        aria-live="polite"
-        className="flex flex-col gap-2 bg-card p-4 ring-1 ring-foreground/10"
-      >
-        <h3 className="flex items-center gap-2 text-sm font-semibold">
-          {t("previewTitle")}
-          <span className="ms-auto text-xs font-medium text-muted-foreground">
-            {preview ? t("previewing", { preset: t(`presets.${preview}`) }) : t(`presets.${effective}`)}
-          </span>
-        </h3>
-        <ul className="flex flex-col gap-0.5" data-testid="vocabulary-preview">
-          {VOCABULARY_CONCEPTS.map((c) => {
-            const Icon = CONCEPT_ICONS[c];
-            return (
-              <li key={c} className="flex h-8 items-center gap-2 text-sm">
-                <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                <span className="capitalize">{getTerms(shown, locale, c).plural}</span>
-              </li>
-            );
-          })}
-        </ul>
+          {isOwner ? (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <p className="me-auto text-sm text-muted-foreground">{t("unsaved")}</p>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!dirty || isPending}
+                onClick={() => setDraft(stored)}
+              >
+                {t("discard")}
+              </Button>
+              <Button type="button" variant="brand" disabled={!dirty} loading={isPending} onClick={save}>
+                {t("save")}
+              </Button>
+            </div>
+          ) : null}
+        </div>
+
+        {/* First column from lg up, on the side the real sidebar sits (mirrors in RTL). */}
+        <div className="lg:order-first lg:h-full">
+          <MenuPreview
+            role={role}
+            preset={shown}
+            status={
+              shown === current ? t(`presets.${current}`) : t("previewing", { preset: t(`presets.${shown}`) })
+            }
+            templates={menuTemplates}
+          />
+        </div>
       </div>
     </section>
   );
@@ -287,6 +352,7 @@ export function CustomizePanel({
   role = "staff",
   vocabularyPreset = null,
   businessPreset = "standard",
+  menuTemplates = DEFAULT_MENU_TEMPLATES,
 }: CustomizePanelProps) {
   const { theme, setTheme } = useTheme();
   const tTheme = useTranslations("app.theme");
@@ -343,6 +409,7 @@ export function CustomizePanel({
         role={role}
         initialPreset={vocabularyPreset}
         businessPreset={businessPreset}
+        menuTemplates={menuTemplates}
       />
 
       {/* Theme section */}

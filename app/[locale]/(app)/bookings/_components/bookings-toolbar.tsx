@@ -26,6 +26,7 @@ import {
   preloadImportSheet,
   preloadInvoiceThemeDialog,
 } from "./bookings-toolbar-dynamic";
+import { ClientFilter, type SelectedClient } from "./client-filter";
 import { TeamPicker } from "./team-picker";
 import { BOOKING_IMPORT_PROGRESS_EVENT, type BookingImportProgress } from "@/lib/bookings/import-progress";
 import { ImportProgressRing, importProgressPercent } from "./import-progress-ring";
@@ -47,6 +48,7 @@ export function BookingsToolbar({
   canCreate = true,
   teams = [],
   selectedTeams = [],
+  selectedClient = null,
   isOwner = false,
   initialInvoiceTheme,
   invoicePortfolioBrandKit = null,
@@ -78,6 +80,8 @@ export function BookingsToolbar({
   teams?: BookingTeamOption[];
   /** Currently selected team ids. Empty = all teams. */
   selectedTeams?: string[];
+  /** Client the list is narrowed to, if any. */
+  selectedClient?: SelectedClient | null;
   /** Whether the current user is a workspace owner. */
   isOwner?: boolean;
   /** Workspace's current invoice PDF theme — seeds the Invoice theme dialog. */
@@ -210,6 +214,7 @@ export function BookingsToolbar({
     const p = new URLSearchParams();
     if (status && status !== ALL) p.set("status", status);
     if (q) p.set("q", q);
+    if (selectedClient) p.set("client", selectedClient.id);
     // Opt-out params: only sent when the filter is OFF, so the exported rows
     // match the table for both toggles.
     if (!includeCancelled) p.set("includeCancelled", "0");
@@ -217,7 +222,7 @@ export function BookingsToolbar({
     if (from) p.set("from", from);
     if (to) p.set("to", to);
     return p.toString();
-  }, [status, q, includeCancelled, showPast, from, to]);
+  }, [status, q, selectedClient, includeCancelled, showPast, from, to]);
 
   // pushParams reads searchParams via a ref so its identity only changes when
   // router or pathname changes — never on every searchParams object replacement.
@@ -269,6 +274,11 @@ export function BookingsToolbar({
             className="ps-8"
           />
         </div>
+
+        <ClientFilter
+          selected={selectedClient}
+          onChange={(id) => pushParams({ client: id, page: null })}
+        />
 
         {/* Status filter — a plain dropdown in BOTH views (the calendar status
             legend was retired; status now shows per-candle as a pill). */}
@@ -346,7 +356,7 @@ export function BookingsToolbar({
 
       <div className="flex min-w-0 w-full flex-wrap items-center gap-2 sm:w-auto">
         <ClearFiltersButton
-          paramKeys={["q", "status", "includeCancelled", "showPast", "from", "to"]}
+          paramKeys={["q", "client", "status", "includeCancelled", "showPast", "from", "to"]}
         />
         {isOwner && canCreate ? (
           <Button

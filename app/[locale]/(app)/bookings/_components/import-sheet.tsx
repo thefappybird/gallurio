@@ -777,8 +777,9 @@ export function ImportSheet({
   const processFile = useCallback(
     (file: File) => {
       const isXlsx = file.name.toLowerCase().endsWith(".xlsx");
+      const isIcs = file.name.toLowerCase().endsWith(".ics") || file.type === "text/calendar";
       const isCsv = file.name.toLowerCase().endsWith(".csv") || file.type === "text/csv";
-      if (!isXlsx && !isCsv) {
+      if (!isXlsx && !isIcs && !isCsv) {
         setParseError(file.name.toLowerCase().endsWith(".xls") ? t("intake.oldExcel") : t("parseError"));
         return;
       }
@@ -821,6 +822,31 @@ export function ImportSheet({
           })
           .catch(() => {
             setParseError(t("intake.offline"));
+            setStep("upload");
+          })
+          .finally(() => setParsing(false));
+        return;
+      }
+
+      // Calendar files are parsed here, with the library loaded on demand.
+      if (isIcs) {
+        setParsing(true);
+        setDirection("forward");
+        setStep("map");
+        void Promise.all([file.arrayBuffer(), import("@/lib/bookings/ics-parse")])
+          .then(([buffer, { parseIcs }]) => {
+            const parsed = parseIcs(decodeCsvBytes(new Uint8Array(buffer)));
+            if (parsed.rows.length === 0) {
+              setParseError(t("intake.noEvents"));
+              setStep("upload");
+            } else if (checkIntake(parsed.headers, parsed.rows)) {
+              receive(parsed.headers, parsed.rows);
+            } else {
+              setStep("upload");
+            }
+          })
+          .catch(() => {
+            setParseError(t("parseError"));
             setStep("upload");
           })
           .finally(() => setParsing(false));
@@ -875,6 +901,16 @@ export function ImportSheet({
 
   const done = importResult !== null;
   const canContinue = step === "map" ? requiredFieldsSatisfied(mapping) && !parsing : true;
+  // The rail opens exactly what Back/Continue could reach: nothing past the
+  // upload without a file, nothing past matching until it is complete, and
+  // nothing at all once an import is running or finished.
+  const canVisit = (target: Step) =>
+    target !== step &&
+    !busy &&
+    !parsing &&
+    !done &&
+    (target === "upload" ||
+      (sourceRows.length > 0 && (target === "map" || requiredFieldsSatisfied(mapping))));
 
   return (
     <>
@@ -897,7 +933,9 @@ export function ImportSheet({
               steps={steps}
               current={stepIndex}
               label={(s) => tSteps(s)}
-              position={tSteps("position", { current: stepIndex + 1, total: steps.length })}
+              canVisit={canVisit}
+              onVisit={(s) => goTo(s, steps.indexOf(s) < stepIndex ? "back" : "forward")}
+              position={(i) => tSteps("position", { current: i + 1, total: steps.length })}
             />
           </div>
 
@@ -938,6 +976,7 @@ export function ImportSheet({
                     dropzoneActive: t("dropzoneActive"),
                     templateCsv: t("templateCsv"),
                     templateXlsx: t("templateXlsx"),
+                    icsHint: t("icsHint"),
                   }}
                 />
               ) : null}
@@ -1035,31 +1074,34 @@ export function ImportSheet({
             ) : null}
           </div>
 
-          <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/30 px-4 py-3">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={!activeJobId && stepIndex > 0 && !done ? goBack : handleClose}
-              disabled={importing}
-            >
-              {activeJobId ? tDialog("close") : stepIndex > 0 && !done ? tNav("back") : done ? tDialog("close") : tDialog("cancel")}
-            </Button>
-
-            {step !== "preview" && step !== "upload" ? (
+          <div
+            data-testid="import-footer"
+            className="flex flex-col items-end gap-2 border-t border-border bg-muted/30 px-4 py-3"
+          >
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <Button
                 type="button"
-                variant="brand"
+                variant="outline"
                 size="sm"
-                onClick={goNext}
-                disabled={!canContinue}
+                onClick={!activeJobId && stepIndex > 0 && !done ? goBack : handleClose}
+                disabled={importing}
               >
-                {tNav("continue")}
+                {activeJobId ? tDialog("close") : stepIndex > 0 && !done ? tNav("back") : done ? tDialog("close") : tDialog("cancel")}
               </Button>
-            ) : null}
 
-            {step === "preview" && !done ? (
-              validRows.length > 0 ? (
+              {step !== "preview" && step !== "upload" ? (
+                <Button
+                  type="button"
+                  variant="brand"
+                  size="sm"
+                  onClick={goNext}
+                  disabled={!canContinue}
+                >
+                  {tNav("continue")}
+                </Button>
+              ) : null}
+
+              {step === "preview" && !done && validRows.length > 0 ? (
                 <Button
                   type="button"
                   variant="brand"
@@ -1072,30 +1114,30 @@ export function ImportSheet({
                 >
                   {busy ? t("importing") : t("importButton", { count: validRows.length })}
                 </Button>
-              ) : (
-                <span className="text-xs text-muted-foreground">{t("noValidRows")}</span>
-              )
-            ) : null}
+              ) : null}
 
-            {done && importResult ? (
-              <div className="flex items-center gap-2">
-                {importResult.errors.length > 0 ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowResultsDialog(true)}
-                  >
-                    {tDialog("viewErrors", { n: importResult.errors.length })}
-                  </Button>
-                ) : null}
-                <span className="text-xs text-muted-foreground">
-                  {t("success", {
-                    bookings: importResult.created + importResult.updated,
-                    shifts: importResult.shifts,
-                  })}
-                </span>
-              </div>
+              {importResult && importResult.errors.length > 0 ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowResultsDialog(true)}
+                >
+                  {tDialog("viewErrors", { n: importResult.errors.length })}
+                </Button>
+              ) : null}
+            </div>
+
+            {step === "preview" && !done && validRows.length === 0 ? (
+              <p className="text-end text-xs text-muted-foreground">{t("noValidRows")}</p>
+            ) : null}
+            {importResult ? (
+              <p className="text-end text-xs text-muted-foreground">
+                {t("success", {
+                  bookings: importResult.created + importResult.updated,
+                  shifts: importResult.shifts,
+                })}
+              </p>
             ) : null}
           </div>
         </SheetContent>
@@ -1179,43 +1221,52 @@ export function ImportSheet({
   );
 }
 
-/** Where you are and how far is left, without stealing room from the content. */
+/** Where you are, how far is left, and a way to jump between the steps already open. */
 function StepRail({
   steps,
   current,
   label,
+  canVisit,
+  onVisit,
   position,
 }: {
   steps: Step[];
   current: number;
   label: (step: Step) => string;
-  position: string;
+  canVisit: (step: Step) => boolean;
+  onVisit: (step: Step) => void;
+  position: (index: number) => string;
 }) {
   return (
-    <div className="mt-2 flex items-center gap-2">
+    <div className="mt-2 flex items-center">
       <ol className="flex min-w-0 flex-1 items-center gap-1.5">
         {steps.map((s, i) => (
-          <li key={s} className="flex min-w-0 flex-1 flex-col gap-1">
-            <span
-              aria-hidden="true"
+          <li key={s} className="min-w-0 flex-1">
+            <button
+              type="button"
+              disabled={!canVisit(s)}
+              onClick={() => onVisit(s)}
+              aria-current={i === current ? "step" : undefined}
+              aria-label={`${position(i)}: ${label(s)}`}
               className={cn(
-                "h-0.5 w-full motion-safe:transition-colors",
-                i <= current ? "bg-brand" : "bg-border"
-              )}
-            />
-            <span
-              className={cn(
-                "truncate text-xs",
+                "group/step flex min-h-11 w-full min-w-0 flex-col justify-center gap-1 text-start text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring enabled:cursor-pointer enabled:hover:text-foreground sm:min-h-8",
                 i === current ? "font-medium text-foreground" : "text-muted-foreground"
               )}
-              aria-current={i === current ? "step" : undefined}
             >
-              {label(s)}
-            </span>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-0.5 w-full shrink-0 motion-safe:transition-colors",
+                  i <= current ? "bg-brand" : "bg-border group-enabled/step:group-hover/step:bg-muted-foreground"
+                )}
+              />
+              <span className="w-full truncate group-enabled/step:underline-offset-4 group-enabled/step:group-hover/step:underline">
+                {label(s)}
+              </span>
+            </button>
           </li>
         ))}
       </ol>
-      <span className="sr-only">{position}</span>
     </div>
   );
 }
@@ -1242,6 +1293,7 @@ function UploadStep({
     dropzoneActive: string;
     templateCsv: string;
     templateXlsx: string;
+    icsHint: string;
   };
 }) {
   return (
@@ -1272,7 +1324,7 @@ function UploadStep({
         <input
           ref={inputRef}
           type="file"
-          accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.ics,text/calendar"
           className="sr-only"
           onChange={onInputChange}
         />
@@ -1300,6 +1352,7 @@ function UploadStep({
           {labels.templateXlsx}
         </a>
       </div>
+      <p className="text-xs text-muted-foreground">{labels.icsHint}</p>
     </div>
   );
 }

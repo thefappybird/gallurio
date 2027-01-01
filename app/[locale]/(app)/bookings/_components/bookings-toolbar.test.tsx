@@ -189,6 +189,16 @@ describe("BookingsToolbar sheet code split", () => {
 
 const DEFAULT_INVOICE_THEME = { preset: "minimal" as const, main: "#1A1A1A", accent: "#FFFFFF", text: "#FFFFFF" };
 
+describe("BookingsToolbar client filter", () => {
+  it("narrows the list to the picked client through the URL", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => [{ id: "c1", name: "Ana Cruz" }] }));
+    render(<BookingsToolbar defaultCurrency="PHP" />, { wrapper });
+    fireEvent.click(screen.getByRole("button", { name: "Find a client" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Ana Cruz" }));
+    expect(mockPush).toHaveBeenCalledWith("/bookings?client=c1");
+  });
+});
+
 describe("BookingsToolbar wizard warm-up", () => {
   it("preloads the wizard chunk on pointer-enter and focus of New booking", () => {
     render(<BookingsToolbar defaultCurrency="PHP" />, { wrapper });
