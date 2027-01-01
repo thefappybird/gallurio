@@ -796,6 +796,8 @@ export function ImportSheet({
         setParseError(t("intake.tooLarge"));
         return;
       }
+      // A finished import's result may still be loading; it must not cover this file.
+      setActiveJobId(null);
       setFileName(file.name);
       requestIdRef.current = crypto.randomUUID();
       setHeaders([]);

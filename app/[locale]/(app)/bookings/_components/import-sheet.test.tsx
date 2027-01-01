@@ -1169,6 +1169,26 @@ describe("ImportSheet steps", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it("keeps a newly chosen file when an earlier import's result arrives late", async () => {
+    let answer!: (response: unknown) => void;
+    mockFetch.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const restore = mockFileReader(VALID_CSV);
+    try {
+      renderDialog({ initialJobId: "abababababababababababab" });
+      await waitFor(() => expect(mockFetch).toHaveBeenCalledOnce());
+      await uploadCsv(VALID_CSV);
+      await act(async () => answer({
+        ok: true, status: 200,
+        json: async () => ({ job: { status: "completed", doneGroups: 1, totalGroups: 1,
+          result: { created: 300, updated: 0, shifts: 300, skipped: 0, errors: [] } } }),
+      }));
+      expect(screen.queryByText(/imported successfully/i)).toBeNull();
+      expect(screen.getByRole("button", { name: /import 1 booking/i })).toBeEnabled();
+    } finally {
+      restore();
+    }
+  });
+
   it("previews at most 100 rows and says how many more are not shown", async () => {
     const header = VALID_CSV.split("\n")[0];
     const lines = Array.from(

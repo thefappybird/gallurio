@@ -130,6 +130,21 @@ describe("parseIcs", () => {
     expect(keys[4]).toBeUndefined();
   });
 
+  it("keeps the series' client on a date that was renamed or lost its guest", () => {
+    const series = (guest: string) => [
+      "BEGIN:VCALENDAR", "VERSION:2.0",
+      "BEGIN:VEVENT", "UID:1", "DTSTART:20260601T010000Z", "RRULE:FREQ=WEEKLY;COUNT=2", "SUMMARY:Weekly shoot", guest, "END:VEVENT",
+      "BEGIN:VEVENT", "UID:1", "RECURRENCE-ID:20260608T010000Z", "DTSTART:20260609T010000Z", "SUMMARY:Shoot moved", "END:VEVENT",
+      "END:VCALENDAR",
+    ].filter(Boolean).join("\r\n");
+    const people = (guest: string) =>
+      parseIcs(series(guest), new Date("2026-06-15T00:00:00Z")).rows.map((r) => [r.title, r.clientName, r.clientEmail]);
+    expect(people("")).toEqual([["Weekly shoot", "Weekly shoot", ""], ["Shoot moved", "Weekly shoot", ""]]);
+    expect(people("ATTENDEE;CN=Ana:mailto:ana@example.com")).toEqual([
+      ["Weekly shoot", "Ana", "ana@example.com"], ["Shoot moved", "Ana", "ana@example.com"],
+    ]);
+  });
+
   it("takes the sender as the client when the studio was the one invited", () => {
     const event = [
       "UID:1", "DTSTART:20260615T010000Z", "SUMMARY:Shoot",

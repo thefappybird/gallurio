@@ -183,8 +183,9 @@ function VocabularySection({
 
   function save() {
     startTransition(async () => {
-      const result = await updateVocabularyPresetAction(draft);
-      if ("error" in result) {
+      // Losing the connection throws; uncaught, that would replace the whole page.
+      const result = await updateVocabularyPresetAction(draft).catch(() => null);
+      if (!result || "error" in result) {
         toast.error(t("error"));
         return;
       }

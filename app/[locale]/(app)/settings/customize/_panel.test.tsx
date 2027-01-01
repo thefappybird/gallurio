@@ -155,6 +155,21 @@ describe("CustomizePanel", () => {
       return { action, toast };
     }
 
+    it("owner: a save that never reaches the server keeps the choice and says so", async () => {
+      const { action, toast } = await mocks();
+      action.mockRejectedValue(new Error("offline"));
+      renderWithProviders(
+        <Wrapper>
+          <CustomizePanel role="owner" vocabularyPreset={null} businessPreset="venue" />
+        </Wrapper>
+      );
+      fireEvent.click(screen.getByRole("radio", { name: /Photographer/ }));
+      fireEvent.click(screen.getByRole("button", { name: /^Save/ }));
+      await waitFor(() => expect(toast.error).toHaveBeenCalledOnce());
+      expect(screen.getByRole("radio", { name: /Photographer/ })).toBeChecked();
+      expect(screen.getByRole("button", { name: /^Save/ })).toBeEnabled();
+    });
+
     it("owner: picking a preset rewords the menu preview but saves nothing until confirmed", async () => {
       const { action } = await mocks();
       let resolveAction!: (v: { ok: true }) => void;

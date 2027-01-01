@@ -120,7 +120,14 @@ function guestOf(event: ICAL.Event, own: ReadonlySet<string>): { name: string; e
   );
 }
 
-function toRow(event: ICAL.Event, start: ICAL.Time, end: ICAL.Time, own: ReadonlySet<string>): Record<string, string> {
+/** `series` is the repeating event a changed date belongs to: its client still applies when the date names none. */
+function toRow(
+  event: ICAL.Event,
+  start: ICAL.Time,
+  end: ICAL.Time,
+  own: ReadonlySet<string>,
+  series: ICAL.Event = event
+): Record<string, string> {
   const startAt = toCell(start);
   let last = end;
   if (end.isDate) {
@@ -130,12 +137,12 @@ function toRow(event: ICAL.Event, start: ICAL.Time, end: ICAL.Time, own: Readonl
   }
   const endAt = toCell(last);
   const title = (event.summary ?? "").trim();
-  const guest = guestOf(event, own);
+  const guest = guestOf(event, own) ?? guestOf(series, own);
   const cancelled = String(event.component.getFirstPropertyValue("status") ?? "").toUpperCase() === "CANCELLED";
   const zone = event.component.getFirstProperty("dtstart")?.getFirstParameter("tzid");
   return {
     title,
-    clientName: guest?.name ?? title,
+    clientName: guest?.name ?? ((series.summary ?? "").trim() || title),
     clientEmail: guest?.email ?? "",
     startAt,
     endAt: endAt === startAt ? "" : endAt,
@@ -196,7 +203,7 @@ function expand(
     replaced.add(original.toString()).add(original.convertToZone(utc).toString());
     // Judged by both dates: a session moved into the window counts.
     if (inWindow(event.startDate) || inWindow(original)) {
-      out.push({ at: ms(event.startDate), row: toRow(event, event.startDate, event.endDate, own) });
+      out.push({ at: ms(event.startDate), row: toRow(event, event.startDate, event.endDate, own, series) });
     }
   }
 

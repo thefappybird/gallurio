@@ -192,7 +192,7 @@ test.describe("in-app (1280, read-only)", () => {
       const menu = page.locator('[data-sidebar="content"]').first();
       const before = await menu.innerText();
       const previewBefore = await preview.innerText();
-      const unchecked = page.getByRole("radiogroup").first().locator('[role="radio"][aria-checked="false"]').nth(1);
+      const unchecked = page.getByRole("radiogroup").first().locator('[role="radio"][aria-checked="false"]').nth(2); // not the preset "Match business type" already shows
       await unchecked.click();
       await expect.poll(() => preview.innerText()).not.toBe(previewBefore);
       expect(await menu.innerText()).toBe(before);
