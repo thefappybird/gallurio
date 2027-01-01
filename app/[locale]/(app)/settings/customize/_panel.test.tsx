@@ -167,7 +167,8 @@ describe("CustomizePanel", () => {
       fireEvent.click(screen.getByRole("button", { name: /^Save/ }));
       await waitFor(() => expect(toast.error).toHaveBeenCalledOnce());
       expect(screen.getByRole("radio", { name: /Photographer/ })).toBeChecked();
-      expect(screen.getByRole("button", { name: /^Save/ })).toBeEnabled();
+      // The button leaves its loading state just after the message appears.
+      await waitFor(() => expect(screen.getByRole("button", { name: /^Save/ })).toBeEnabled());
     });
 
     it("owner: picking a preset rewords the menu preview but saves nothing until confirmed", async () => {
