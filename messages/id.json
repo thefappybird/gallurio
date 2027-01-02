@@ -32,6 +32,14 @@
       "searchLabel": "Cari portofolio",
       "searchPlaceholder": "Cari berdasarkan nama",
       "filterLabel": "Filter berdasarkan kategori",
+      "country": {
+        "label": "Filter berdasarkan negara",
+        "all": "Semua negara",
+        "search": "Cari negara",
+        "empty": "Tidak ada negara ditemukan",
+        "selected": "{count, plural, other {# negara}}",
+        "clear": "Hapus pilihan negara"
+      },
       "all": "Semua",
       "count": "{count, plural, other {# portofolio ditampilkan}}",
       "loading": "Memuat portofolio",
@@ -42,7 +50,7 @@
       },
       "noResults": {
         "title": "Tidak ada portofolio yang cocok",
-        "body": "Coba pencarian lain, atau hapus kategori.",
+        "body": "Coba pencarian lain, atau hapus filter.",
         "clear": "Hapus filter"
       },
       "loadMore": "Muat portofolio lainnya",
@@ -1111,6 +1119,14 @@
         "calendar": "Kalender",
         "inquiriesToggle": "Pengalih tampilan %inquiry%"
       },
+      "clientFilter": {
+        "label": "Cari %client%",
+        "search": "Cari nama %client%",
+        "all": "Semua %client%",
+        "empty": "Tidak ada %client% ditemukan",
+        "loading": "Memuat %client%",
+        "error": "Tidak dapat memuat %client%. Coba lagi."
+      },
       "toolbar": {
         "search": "Cari %booking%",
         "statusAll": "Semua status",
@@ -1153,7 +1169,7 @@
       },
       "import": {
         "title": "Impor %booking%",
-        "dropzone": "Letakkan file CSV atau XLSX di sini, atau klik untuk memilih",
+        "dropzone": "Letakkan file CSV, XLSX, atau ICS di sini, atau klik untuk memilih",
         "dropzoneActive": "Lepaskan untuk mengunggah",
         "templateCsv": "Unduh template CSV",
         "templateXlsx": "Unduh template XLSX",
@@ -1168,7 +1184,17 @@
         "noValidRows": "Tidak ada baris valid untuk diimpor. Perbaiki kesalahan di atas.",
         "success": "Berhasil mengimpor {bookings} %booking% dan {shifts} shift.",
         "partialSuccess": "Mengimpor {count} %booking%. {failed} baris tidak dapat diimpor.",
-        "parseError": "Tidak dapat membaca file ini. Pastikan itu adalah file CSV atau XLSX yang valid.",
+        "parseError": "Tidak dapat membaca file ini. Pastikan itu adalah file CSV, XLSX, atau ICS yang valid.",
+        "icsHint": "File kalender (.ics): acara berulang ditambahkan dari satu tahun ke belakang hingga tiga bulan ke depan. Jika acara tidak memiliki tamu, judulnya dipakai sebagai nama %client%.",
+        "range": {
+          "title": "Kalender ini berisi {count} acara, sedangkan satu impor menampung hingga {max}. Pilih tanggal yang akan diimpor.",
+          "from": "Dari",
+          "to": "Sampai",
+          "apply": "Gunakan tanggal ini",
+          "count": "{count, plural, =0 {Tidak ada acara pada tanggal ini} other {# acara pada tanggal ini}}",
+          "tooMany": "{count} acara pada tanggal ini. Pilih rentang yang lebih pendek, hingga {max}.",
+          "skipped": "{count, plural, other {# acara tidak dapat dibaca dan dilewati.}}"
+        },
         "missingClientName": "Nama %client% kosong. Tambahkan nama sebelum mengimpor baris ini.",
         "intake": {
           "oldExcel": "Ini file Excel lama. Simpan sebagai .xlsx lalu coba lagi.",
@@ -1177,9 +1203,10 @@
           "tooManyRows": "File ini memiliki {count} baris. Impor maksimal {max} sekaligus — pecah menjadi file yang lebih kecil.",
           "empty": "File ini kosong.",
           "noRows": "Kami menemukan header kolom tetapi tidak ada baris di bawahnya.",
+          "noEvents": "Kami tidak menemukan acara untuk diimpor di file kalender ini.",
           "offline": "Tidak dapat mengunggah file. Periksa koneksi Anda lalu coba lagi."
         },
-        "crossesMidnight": "Mulai dan selesai harus pada hari yang sama di zona waktu ruang kerja ({tz}).",
+        "tooLong": "Ini terlalu panjang untuk diimpor. Durasinya harus kurang dari 24 jam, jadi tambahkan setiap hari secara terpisah.",
         "previewMore": "{count} baris lainnya tidak ditampilkan",
         "groupBlocked": "Baris lain dengan booking_id yang sama memiliki kesalahan, jadi seluruh %booking% ditahan.",
         "columns": {
@@ -1193,6 +1220,7 @@
           "bookingNotFound": "ID %booking% ini tidak cocok dengan %booking% di ruang kerja ini.",
           "clientNotFound": "ID %client% ini tidak cocok dengan %client% di ruang kerja ini.",
           "completedNotPaid": "%Booking% yang selesai harus lunas. Deposit dan pembayaran lunas harus sama dengan jumlah total.",
+          "saveFailed": "Kami tidak dapat menyimpan %booking% ini. Silakan coba lagi.",
           "title": "Kesalahan impor",
           "kindValidation": "Validasi",
           "kindLookup": "Pencarian",
@@ -1256,7 +1284,10 @@
           "status_inferred": "{field}: \"{value}\" tidak cocok, jadi disimpulkan dari tanggal.",
           "truncated": "{field}: terlalu panjang sehingga dipersingkat.",
           "phone_dropped": "{field}: \"{value}\" terlalu panjang untuk nomor telepon, jadi dikosongkan.",
-          "deposit_dropped": "{field}: \"{value}\" butuh total yang mencakupnya, jadi dikosongkan."
+          "deposit_dropped": "{field}: \"{value}\" butuh total yang mencakupnya, jadi dikosongkan.",
+          "timezone_unknown": "{field}: zona waktu \"{value}\" tidak dikenali, jadi jamnya dibaca dalam zona waktu ruang kerja Anda. Mohon periksa.",
+          "split_at_midnight": "Melewati tengah malam, jadi akan disimpan sebagai dua shift: {first}, dan {second}.",
+          "ends_at_midnight": "Selesai tepat tengah malam, jadi akan disimpan dengan waktu selesai 23.59: {range}."
         },
         "steps": {
           "upload": "Unggah",
@@ -1930,7 +1961,10 @@
           "matchHint": "Mengikuti jenis usaha workspace Anda, saat ini {preset}. Jika jenis usaha berubah, kata ikut berubah.",
           "previewTitle": "Pratinjau menu",
           "previewing": "Pratinjau {preset}",
-          "error": "Tidak dapat memperbarui kosakata. Kata sebelumnya dikembalikan. Coba lagi.",
+          "save": "Simpan perubahan",
+          "discard": "Buang",
+          "unsaved": "Menu Anda baru berubah setelah disimpan.",
+          "error": "Tidak dapat memperbarui kosakata. Tidak ada yang berubah. Coba lagi.",
           "presets": {
             "standard": "Standar",
             "photographer": "Fotografer",
@@ -2701,6 +2735,7 @@
           "discoverLabel": "Tampilkan di Discover",
           "discoverWarnListTitle": "Portofolio Anda akan ditampilkan di Discover",
           "discoverWarnListBody": "Siapa pun yang menjelajahi halaman Discover Gallurio akan dapat menemukannya.",
+          "discoverHint": "Discover adalah direktori portofolio publik Gallurio. Aktifkan agar orang yang menjelajahinya dapat menemukan halaman Anda. Jika dimatikan, halaman tetap aktif, tetapi hanya bisa ditemukan lewat tautan atau mesin pencari.",
           "discoverWarnUnlistTitle": "Portofolio Anda akan dihapus dari Discover",
           "discoverWarnUnlistBody": "Portofolio tetap tayang di tautan publiknya, tetapi tidak lagi muncul di halaman Discover.",
           "confirmAndList": "Terbitkan dan tampilkan di Discover",

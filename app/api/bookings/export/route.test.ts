@@ -471,3 +471,19 @@ describe("GET /api/bookings/export — date range", () => {
     expect(await res.text()).toContain("Same Day");
   });
 });
+
+describe("GET /api/bookings/export client filter", () => {
+  it("exports only the chosen client's rows and rejects a malformed id", async () => {
+    const mine = await seedBooking(WS_A, { title: "Mine", clientName: "Ana" });
+    await seedBooking(WS_A, { title: "Other", clientName: "Jo" });
+    const text = await (await callExport(`client=${mine.clientId}`)).text();
+    expect(text).toContain("Mine");
+    expect(text).not.toContain("Other");
+    expect((await callExport("client=nope")).status).toBe(400);
+  });
+
+  it("returns nothing for a client of another workspace", async () => {
+    const foreign = await seedBooking(WS_B, { title: "Foreign" });
+    expect(await (await callExport(`client=${foreign.clientId}`)).text()).not.toContain("Foreign");
+  });
+});

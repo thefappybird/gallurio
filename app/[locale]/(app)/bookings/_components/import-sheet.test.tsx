@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { screen, fireEvent, waitFor, act, within } from "@testing-library/react";
 import { renderWithProviders } from "@/test-utils/render";
 import { StrictMode } from "react";
 import { ImportSheet } from "./import-sheet";
@@ -141,6 +141,92 @@ describe("ImportSheet", () => {
     renderDialog();
     expect(screen.getByTestId("import-upload-step")).toHaveClass("min-h-full");
     expect(screen.getByRole("button", { name: /drop.*csv.*xlsx/i })).toHaveClass("flex-1");
+  });
+
+  it("imports events from an .ics calendar file", async () => {
+    renderDialog();
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", "UID:1",
+      "DTSTART:20260615T010000Z", "DTEND:20260615T100000Z", "SUMMARY:Garden wedding",
+      "ATTENDEE;CN=Ana Cruz:mailto:ana@example.com", "END:VEVENT", "END:VCALENDAR",
+    ].join("\r\n");
+    fireEvent.change(document.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [new File([ics], "shoots.ics", { type: "text/calendar" })] },
+    });
+    expect(await screen.findByText(/1 row\(s\) found/i)).toBeInTheDocument();
+    expect(screen.getAllByText("Ana Cruz").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: /^import 1 /i })).toBeEnabled();
+  });
+
+  it("explains an .ics file that holds no events or can't be read", async () => {
+    renderDialog();
+    const pick = (text: string) =>
+      fireEvent.change(document.querySelector('input[type="file"]') as HTMLInputElement, {
+        target: { files: [new File([text], "x.ics")] },
+      });
+    pick("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR");
+    expect(await screen.findByText(/no events to import/i)).toBeInTheDocument();
+    pick("not a calendar");
+    expect(await screen.findByText(/could not read this file/i)).toBeInTheDocument();
+  });
+
+  it("lets an oversized calendar be narrowed to dates that fit", async () => {
+    renderDialog({ workspaceTimezone: "Asia/Manila" });
+    const day = (i: number) => new Date(Date.UTC(2031, 0, 1 + i)).toISOString().slice(0, 10).replace(/-/g, "");
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0",
+      ...Array.from({ length: 501 }, (_, i) => `BEGIN:VEVENT\r\nUID:${i}\r\nDTSTART:${day(i)}T010000Z\r\nSUMMARY:Shoot\r\nEND:VEVENT`),
+      "BEGIN:VEVENT", "UID:bad", "DTSTART:soon", "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    fireEvent.change(document.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [new File([ics], "big.ics")] },
+    });
+    expect(await screen.findByText(/this calendar has 501 events/i)).toBeInTheDocument();
+    expect(screen.getByText("500 events in these dates")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "2033-01-01" } });
+    expect(screen.getByRole("button", { name: "Use these dates" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "2031-01-10" } });
+    fireEvent.click(screen.getByRole("button", { name: "Use these dates" }));
+    expect(await screen.findByText(/10 row\(s\) found/i)).toBeInTheDocument();
+    expect(screen.getByText(/1 event couldn't be read/i)).toBeInTheDocument();
+  });
+
+  it("moves between steps from the step rail, but not past what is ready", async () => {
+    const restore = mockFileReader(VALID_CSV);
+    try {
+      renderDialog();
+      const stepButton = (name: string) =>
+        screen.getByRole("button", { name: new RegExp(`^Step \\d of 3: ${name}$`) });
+      expect(stepButton("Match columns")).toBeDisabled();
+      expect(stepButton("Review")).toBeDisabled();
+
+      await uploadCsv(VALID_CSV);
+      expect(stepButton("Review")).toHaveAttribute("aria-current", "step");
+      fireEvent.click(stepButton("Match columns"));
+      expect(stepButton("Match columns")).toHaveAttribute("aria-current", "step");
+      fireEvent.click(stepButton("Upload"));
+      expect(screen.getByTestId("import-upload-step")).toBeInTheDocument();
+      fireEvent.click(stepButton("Review"));
+      expect(screen.getByText(/row\(s\) found/i)).toBeInTheDocument();
+    } finally {
+      restore();
+    }
+  });
+
+  it("keeps the footer buttons together with the message on its own row", async () => {
+    const restore = mockFileReader(INVALID_CSV);
+    try {
+      renderDialog();
+      await uploadCsv(INVALID_CSV);
+      const footer = screen.getByTestId("import-footer");
+      const message = within(footer).getByText(/no valid rows/i);
+      expect(message.parentElement).toBe(footer);
+      expect(footer.firstElementChild).toContainElement(screen.getByRole("button", { name: "Back" }));
+      expect(footer.lastElementChild).toBe(message);
+    } finally {
+      restore();
+    }
   });
 
   it("closes when cancel is clicked", () => {
@@ -469,13 +555,13 @@ describe("ImportSheet", () => {
     }
   });
 
-  it("fails a row that crosses midnight in the workspace timezone", async () => {
-    // 09:00Z-17:00Z is one UTC day, which is all the Zod schema compares, but
-    // 17:00-01:00 in Manila. The route rejects it at commit; previewing it as
-    // valid is how a clean-looking file failed on submit.
+  it("explains midnight crossings in the workspace timezone: split, trimmed, or too long", async () => {
+    // 09:00Z-17:00Z is one UTC day, but 17:00-01:00 in Manila.
     const csv = [
       "clientName,clientEmail,startAt,endAt,title",
       "Jane Smith,,2026-09-12T09:00:00.000Z,2026-09-12T17:00:00.000Z,Overnight",
+      "Jane Smith,,2026-09-13T09:00:00.000Z,2026-09-13T16:00:00.000Z,Until midnight",
+      "Jane Smith,,2026-09-14T09:00:00.000Z,2026-09-15T09:00:00.000Z,Whole day",
     ].join("\n");
     const restore = mockFileReader(csv);
     try {
@@ -489,8 +575,11 @@ describe("ImportSheet", () => {
       });
 
       await waitFor(() => {
-        expect(screen.getAllByText(/same day in your workspace timezone/i)[0]).toBeInTheDocument();
+        expect(screen.getAllByText(/must be shorter than 24 hours/i)[0]).toBeInTheDocument();
       });
+      expect(screen.getAllByText(/saved as two shifts: Sep 12, 2026.*11:59.*Sep 13, 2026.*1:00/i)[0]).toBeInTheDocument();
+      expect(screen.getAllByText(/saved as ending at 11:59/i)[0]).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /import 2 booking/i })).toBeInTheDocument();
     } finally {
       restore();
     }
@@ -1081,6 +1170,26 @@ describe("ImportSheet steps", () => {
     ));
     expect((await screen.findAllByText(/imported successfully/i)).length).toBeGreaterThan(0);
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("keeps a newly chosen file when an earlier import's result arrives late", async () => {
+    let answer!: (response: unknown) => void;
+    mockFetch.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const restore = mockFileReader(VALID_CSV);
+    try {
+      renderDialog({ initialJobId: "abababababababababababab" });
+      await waitFor(() => expect(mockFetch).toHaveBeenCalledOnce());
+      await uploadCsv(VALID_CSV);
+      await act(async () => answer({
+        ok: true, status: 200,
+        json: async () => ({ job: { status: "completed", doneGroups: 1, totalGroups: 1,
+          result: { created: 300, updated: 0, shifts: 300, skipped: 0, errors: [] } } }),
+      }));
+      expect(screen.queryByText(/imported successfully/i)).toBeNull();
+      expect(screen.getByRole("button", { name: /import 1 booking/i })).toBeEnabled();
+    } finally {
+      restore();
+    }
   });
 
   it("previews at most 100 rows and says how many more are not shown", async () => {

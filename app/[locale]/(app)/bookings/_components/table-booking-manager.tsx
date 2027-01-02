@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "@/lib/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { BookingsToolbar } from "./bookings-toolbar";
+import type { SelectedClient } from "./client-filter";
 import { BookingWizardLazy } from "./booking-wizard-dynamic";
 import { useBookingsToolbarPending } from "./bookings-pending-shell";
 import type { SupportedCurrency } from "@/lib/validators/workspace";
@@ -24,6 +25,8 @@ type Props = {
   teams: BookingTeamOption[];
   /** Currently active team filter value — "all" or a team id. */
   selectedTeams: string[];
+  /** Client the list is narrowed to, if any. */
+  selectedClient?: SelectedClient | null;
   /** Whether the current user is a workspace owner. */
   isOwner: boolean;
   /** Teams the current user may assign to new bookings (writable teams). */
@@ -33,6 +36,7 @@ type Props = {
   invoicePortfolioBrandKit?: InvoicePortfolioBrandKit | null;
   invoiceSavedThemes?: InvoiceSavedTheme[];
   invoiceThemeBusiness?: InvoiceThemePreviewBusiness;
+  ownEmails?: string[];
 };
 
 /**
@@ -52,12 +56,14 @@ export function TableBookingManager({
   defaultTeamId,
   teams,
   selectedTeams,
+  selectedClient,
   isOwner,
   writableTeams,
   initialInvoiceTheme,
   invoicePortfolioBrandKit,
   invoiceSavedThemes,
   invoiceThemeBusiness,
+  ownEmails,
 }: Props) {
   const router = useRouter();
   const pathname = usePathname();
@@ -127,11 +133,13 @@ export function TableBookingManager({
         canCreate={canCreate}
         teams={teams}
         selectedTeams={selectedTeams}
+        selectedClient={selectedClient}
         isOwner={isOwner}
         initialInvoiceTheme={initialInvoiceTheme}
         invoicePortfolioBrandKit={invoicePortfolioBrandKit}
         invoiceSavedThemes={invoiceSavedThemes}
         invoiceThemeBusiness={invoiceThemeBusiness}
+        ownEmails={ownEmails}
         onPendingChange={onPendingChange}
       />
       {addOpen ? (

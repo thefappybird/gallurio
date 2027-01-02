@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { BookingsToolbar } from "./bookings-toolbar";
+import type { SelectedClient } from "./client-filter";
 import { useBookingsToolbarPending, useBookingsWindowPending } from "./bookings-pending-shell";
 import { CalendarView } from "./calendar-view";
 import type { CalendarEvent } from "./booking-calendar";
@@ -26,6 +27,8 @@ type Props = {
   teams: BookingTeamOption[];
   /** Currently active team filter value — "all" or a team id. */
   selectedTeams: string[];
+  /** Client the list is narrowed to, if any. */
+  selectedClient?: SelectedClient | null;
   /** Whether the current user is a workspace owner. */
   isOwner: boolean;
   /** Teams the current user may assign to new bookings (writable teams). */
@@ -39,6 +42,7 @@ type Props = {
   invoicePortfolioBrandKit?: InvoicePortfolioBrandKit | null;
   invoiceSavedThemes?: InvoiceSavedTheme[];
   invoiceThemeBusiness?: InvoiceThemePreviewBusiness;
+  ownEmails?: string[];
   /** ISO bounds of the candle window the server loaded around `?date`. */
   window: { start: string; end: string };
 };
@@ -60,6 +64,7 @@ export function CalendarBookingManager({
   defaultTeamId,
   teams,
   selectedTeams,
+  selectedClient,
   isOwner,
   writableTeams,
   colorMode,
@@ -68,6 +73,7 @@ export function CalendarBookingManager({
   invoicePortfolioBrandKit,
   invoiceSavedThemes,
   invoiceThemeBusiness,
+  ownEmails,
   window,
 }: Props) {
   const onPendingChange = useBookingsToolbarPending();
@@ -103,11 +109,13 @@ export function CalendarBookingManager({
         canCreate={canCreate}
         teams={teams}
         selectedTeams={selectedTeams}
+        selectedClient={selectedClient}
         isOwner={isOwner}
         initialInvoiceTheme={initialInvoiceTheme}
         invoicePortfolioBrandKit={invoicePortfolioBrandKit}
         invoiceSavedThemes={invoiceSavedThemes}
         invoiceThemeBusiness={invoiceThemeBusiness}
+        ownEmails={ownEmails}
         onPendingChange={onPendingChange}
       />
       <CalendarView

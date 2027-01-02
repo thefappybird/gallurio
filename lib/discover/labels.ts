@@ -1,15 +1,8 @@
 import type { DiscoverCard } from "@/lib/db/queries/discover";
+import { countryName } from "@/lib/discover/countries";
 
 /** Translator scoped to `publicPage.seoDefaults` (resolves `businessType.<value>`). */
 export type CategoryTranslator = (key: string) => string;
-
-function countryName(code: string, locale: string): string {
-  try {
-    return new Intl.DisplayNames([locale], { type: "region" }).of(code.toUpperCase()) ?? code;
-  } catch {
-    return code;
-  }
-}
 
 /** "Category · Country", skipping whichever part is empty (no category for "other"). */
 export function categoryLine(

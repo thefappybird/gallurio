@@ -132,6 +132,23 @@ describe("listDiscoverPortfolios category filter", () => {
   });
 });
 
+describe("listDiscoverPortfolios country filter", () => {
+  it("returns workspaces in any of the requested countries, and all when none are given", async () => {
+    await Workspace.create([
+      makeListed("ph", { country: "PH" }),
+      makeListed("sg", { country: "SG" }),
+      makeListed("us", { country: "US" }),
+      makeListed("none", { country: null }),
+    ]);
+
+    const slugs = async (countries?: string[]) =>
+      (await listDiscoverPortfolios({ now: NOW, countries })).items.map((i) => i.slug).sort();
+
+    expect(await slugs(["PH", "SG"])).toEqual(["ph", "sg"]);
+    expect(await slugs([])).toEqual(["none", "ph", "sg", "us"]);
+  });
+});
+
 describe("listDiscoverPortfolios name search", () => {
   it("treats regex metacharacters in q literally without throwing", async () => {
     await Workspace.create([

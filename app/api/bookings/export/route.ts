@@ -143,6 +143,14 @@ export async function GET(req: Request) {
     filter.status = includeCancelled ? { $ne: "draft" } : { $nin: ["draft", "cancelled"] };
   }
 
+  const clientId = params.get("client");
+  if (clientId) {
+    if (!mongoose.isObjectIdOrHexString(clientId)) {
+      return NextResponse.json({ error: "invalid_client" }, { status: 400 });
+    }
+    filter.clientId = clientId;
+  }
+
   if (q && q.trim()) {
     const safe = q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const rx = new RegExp(safe, "i");

@@ -13,7 +13,7 @@ import type { BookingImportRowInput } from "@/lib/validators/booking";
 import { recordBookingForClient, syncBookingPaymentsForClient } from "@/lib/db/clientTransactions";
 import { isCompletionEligible, normalizePayments } from "@/lib/bookings/payment-rules";
 import { resolveFxFreeze } from "@/lib/pricing/fxRates";
-import { sessionsAreSameDayInTz, FALLBACK_TZ } from "@/lib/bookings/session-validation";
+import { sessionsAreSameDayInTz, splitAtMidnight, FALLBACK_TZ } from "@/lib/bookings/session-validation";
 import {
   groupImportRows,
   MAX_SESSIONS_PER_BOOKING,
@@ -84,12 +84,15 @@ type JobOutcome = {
   shifts?: number;
   skipped?: number;
   error?: ImportErrorEntry;
+  /** The client a clientKey resolved to, so a resumed job keeps using it. */
+  keyedClient?: { key: string; id: string };
 };
 
 type JobRun = {
   id: mongoose.Types.ObjectId;
   token: string;
   doneIndices: Set<number>;
+  clientIdByKey: Map<string, string>;
   actorUserId: string;
   totalGroups: number;
 };
@@ -166,6 +169,8 @@ export async function processImportRows(
   // canonical DB id and the stored name so the booking's clientName is always
   // the canonical value regardless of what the CSV row says.
   const clientIdByEmail = new Map<string, { id: string; name: string }>();
+  // The same for rows that share a clientKey instead of an email.
+  const clientIdByKey = options.job?.clientIdByKey ?? new Map<string, string>();
   const defaultCurrency = ctx.workspace.currency ?? "PHP";
 
   // Booking-currency FX is resolved once per distinct currency in the file —
@@ -357,24 +362,20 @@ export async function processImportRows(
       }
     }
 
-    // Authoritative tz-aware single-day check. The Zod schema performs a cheap
-    // UTC-day guard; this catches wall-time midnight crossings in the workspace
-    // timezone (e.g. Philippines UTC+8: 21:00→02:00 wall-time is same UTC day).
-    const sessions = parsedRows.map((r) => ({
-      startAt: r.startAt,
-      endAt: r.endAt ?? r.startAt,
-    }));
-    const tzCheck = sessionsAreSameDayInTz(
-      sessions,
-      ctx.workspace.timezone ?? FALLBACK_TZ
+    // Sessions are single-day in the workspace timezone: one that runs past
+    // midnight is saved as two, and only a longer one is refused.
+    const timeZone = ctx.workspace.timezone ?? FALLBACK_TZ;
+    const sessions = parsedRows.flatMap((r) =>
+      splitAtMidnight({ startAt: r.startAt, endAt: r.endAt ?? r.startAt }, timeZone)
     );
+    const tzCheck = sessionsAreSameDayInTz(sessions, timeZone);
     if (!tzCheck.ok) {
       await failGroup({
         index: i,
         row: raw,
         field: "endAt",
         kind: "validation",
-        message: "Session must start and end on the same day in the workspace timezone.",
+        message: "A session must be shorter than 24 hours.",
       });
       return;
     }
@@ -488,7 +489,7 @@ export async function processImportRows(
           index: i,
           row: raw,
           kind: "server",
-          message: err instanceof Error ? err.message.slice(0, 200) : "Unknown server error",
+          message: "booking_save_failed",
         });
       } finally {
         await updateSession.endSession();
@@ -502,6 +503,7 @@ export async function processImportRows(
       // we only populate emailCache after a successful commit. A committed
       // client entry is the only safe source of truth for subsequent rows.
       let committedClient: { id: string; name: string } | null = null;
+      let keyedClient: JobOutcome["keyedClient"];
       // Whether the row's email was already in the cache before this row
       // (cached clients were committed by a previous row's successful tx).
       const cachedEntry = row.clientEmail ? clientIdByEmail.get(row.clientEmail) : undefined;
@@ -577,21 +579,28 @@ export async function processImportRows(
             committedClient = { id: clientId, name: clientName };
           }
         } else {
-          const [newClient] = await Client.create(
-            [
-              {
-                workspaceId: ctx.workspace._id,
-                name: row.clientName,
-                phone: row.clientPhone ?? null,
-                source: "import",
-              },
-            ],
-            { session }
-          );
-          clientId = newClient._id.toString();
-          clientName = newClient.name;
-          clientCreatedInSession = true;
-          // No email — cannot be cached for deduplication; no-op.
+          const keyedId = row.clientKey ? clientIdByKey.get(row.clientKey) : undefined;
+          // Re-read: the client may have been deleted since an earlier run.
+          let client = keyedId
+            ? await Client.findOne({ _id: keyedId, workspaceId: ctx.workspace._id }).session(session).lean()
+            : null;
+          if (!client) {
+            [client] = await Client.create(
+              [
+                {
+                  workspaceId: ctx.workspace._id,
+                  name: row.clientName,
+                  phone: row.clientPhone ?? null,
+                  source: "import",
+                },
+              ],
+              { session }
+            );
+            clientCreatedInSession = true;
+          }
+          clientId = client._id.toString();
+          clientName = client.name;
+          keyedClient = row.clientKey ? { key: row.clientKey, id: clientId } : undefined;
         }
 
         const rowCurrency = row.currency ?? defaultCurrency;
@@ -679,7 +688,7 @@ export async function processImportRows(
           session,
           clientCreatedInSession,
         });
-        await markItem(groupIndex, { created: 1, shifts: sessions.length }, session);
+        await markItem(groupIndex, { created: 1, shifts: sessions.length, ...(keyedClient ? { keyedClient } : {}) }, session);
       });
 
       // Only populate the cache after the transaction has been committed.
@@ -688,19 +697,19 @@ export async function processImportRows(
       if (committedClient && row.clientEmail) {
         clientIdByEmail.set(row.clientEmail, committedClient);
       }
+      if (keyedClient) clientIdByKey.set(keyedClient.key, keyedClient.id);
 
       created.push(i);
       importedShifts += sessions.length;
     } catch (err) {
       if (err instanceof Error && err.message === "import_job_claim_lost") throw err;
       console.error("[bookings.import] row transaction failed", { index: i, err });
+      const clientMissing = err instanceof Error && err.message === "client_not_found_in_workspace";
       await failGroup({
         index: i,
         row: raw,
-        kind: err instanceof Error && err.message === "client_not_found_in_workspace"
-          ? "lookup"
-          : "server",
-        message: err instanceof Error ? err.message.slice(0, 200) : "Unknown server error",
+        kind: clientMissing ? "lookup" : "server",
+        message: clientMissing ? "client_not_found_in_workspace" : "booking_save_failed",
       });
     } finally {
       await session.endSession();
@@ -742,7 +751,8 @@ export async function processImportRows(
     const first = group.rows[0];
     const clientId = typeof first.clientId === "string" ? first.clientId.trim() : "";
     const email = typeof first.clientEmail === "string" ? first.clientEmail.trim().toLowerCase() : "";
-    const keys = [clientId ? `id:${clientId}` : "", email ? `email:${email}` : ""].filter(Boolean);
+    const clientKey = typeof first.clientKey === "string" ? first.clientKey.trim() : "";
+    const keys = [clientId ? `id:${clientId}` : "", email ? `email:${email}` : "", clientKey ? `key:${clientKey}` : ""].filter(Boolean);
     if (batch.length >= MAX_CONCURRENT_GROUPS || keys.some((key) => clientKeys.has(key))) await flush();
     batch.push({ group, groupIndex });
     for (const key of keys) clientKeys.add(key);
@@ -877,7 +887,8 @@ export async function processImportJob(jobId: mongoose.Types.ObjectId) {
       workspaceId: claimed.workspaceId,
       jobId,
       status: "done",
-    }).select({ groupIndex: 1 }).lean();
+    }).select({ groupIndex: 1, outcome: 1 }).lean();
+    const keyedClients = done.flatMap((item) => (item.outcome as JobOutcome | null)?.keyedClient ?? []);
     emitImportProgress(claimed.actorUserId, {
       workspaceId: claimed.workspaceId.toString(), jobId: jobId.toString(), status: "running",
       doneGroups: done.length, totalGroups: claimed.totalGroups,
@@ -894,6 +905,7 @@ export async function processImportJob(jobId: mongoose.Types.ObjectId) {
       ctx,
       { rows: claimed.rows as Record<string, unknown>[], teamId: claimed.teamId ?? undefined, confirmDuplicates: true },
       { job: { id: jobId, token, doneIndices: new Set(done.map((item) => item.groupIndex)),
+        clientIdByKey: new Map(keyedClients.map(({ key, id }) => [key, id])),
         actorUserId: claimed.actorUserId, totalGroups: claimed.totalGroups } }
     );
 

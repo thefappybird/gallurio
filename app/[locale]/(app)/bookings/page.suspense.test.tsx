@@ -16,6 +16,7 @@ vi.mock("@/lib/view-preferences.server", () => ({
   resolveStoredCollectionView: async () => mockView,
 }));
 // Data modules are never reached by the page shell (they live in the streamed child).
+vi.mock("@/lib/auth/session", () => ({ getAuthUser: async () => ({ email: "owner@example.test" }) }));
 vi.mock("@/lib/auth/requireOrg", () => ({ requireOrg: vi.fn() }));
 vi.mock("@/lib/auth/bookingTeamScope", () => ({ resolveBookingTeamScope: vi.fn() }));
 vi.mock("./_data/team-options", () => ({ getBookingTeamOptions: vi.fn() }));

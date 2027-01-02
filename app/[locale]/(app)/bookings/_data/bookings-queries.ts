@@ -25,6 +25,8 @@ function toTeamObjectIds(ids: readonly string[]): Types.ObjectId[] {
 export type BookingListFilters = {
   status?: string | null;
   q?: string | null;
+  /** Restricts results to one client. Callers verify it belongs to the workspace. */
+  clientId?: Types.ObjectId | null;
   from?: Date | null;
   to?: Date | null;
   includeCancelled?: boolean;
@@ -84,6 +86,8 @@ export async function listBookings(
     if (excluded.length === 1) query.status = { $ne: excluded[0] };
     else if (excluded.length > 1) query.status = { $nin: excluded };
   }
+
+  if (filters.clientId) query.clientId = filters.clientId;
 
   // Use denormalized bounds for the range filter — a booking "overlaps" the
   // requested window if its first session starts before the window end and its

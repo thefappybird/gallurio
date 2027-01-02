@@ -70,6 +70,11 @@ describe("Discover page", () => {
     expect(dialog.getByText("Already have an account?")).toBeInTheDocument();
     expect(dialog.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/sign-in");
   });
+  it("reads the country filter from the URL, ignoring unknown codes", async () => {
+    await render({ country: "PH,zz,sg" });
+    expect(listDiscoverPortfolios).toHaveBeenCalledWith({ category: undefined, countries: ["PH", "SG"], q: "" });
+    expect(screen.getByRole("button", { name: "Filter by country: 2 countries" })).toBeInTheDocument();
+  });
   it("renders the grid and no dialog for an unknown ?p=", async () => {
     getDiscoverPortfolio.mockResolvedValue(null);
     const { container } = await render({ p: "unknown" });

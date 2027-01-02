@@ -45,6 +45,7 @@ async function seedBooking(
     startAt: Date;
     location: { address: string };
     teamId: Types.ObjectId;
+    clientId: Types.ObjectId;
     bookedAt: Date | null;
     total: number;
   }> = {}
@@ -53,7 +54,7 @@ async function seedBooking(
   return Booking.create({
     workspaceId: wid,
     teamId: overrides.teamId ?? teamA,
-    clientId,
+    clientId: overrides.clientId ?? clientId,
     clientName: overrides.clientName ?? "Demo Client",
     title: overrides.title ?? "Demo Booking",
     status: overrides.status ?? "booked",
@@ -153,6 +154,15 @@ expect(queries.map((q) => `${q.collection}.${q.method}`).sort()).toEqual([
     );
     expect(rows.map((r) => r.title)).toEqual(["mine"]);
     expect(total).toBe(1);
+  });
+
+  it("narrows to one client without leaking another workspace's rows", async () => {
+    const other = new Types.ObjectId();
+    await seedBooking(workspaceId, { title: "Mine" });
+    await seedBooking(workspaceId, { title: "Someone else", clientId: other });
+    await seedBooking(otherWorkspaceId, { title: "Foreign" });
+    const { rows } = await listBookings(workspaceId, { clientId });
+    expect(rows.map((r) => r.title)).toEqual(["Mine"]);
   });
 
   it("excludes cancelled by default", async () => {

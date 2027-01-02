@@ -34,7 +34,7 @@ discover: {
 - `entitledMatch(now)` (`lib/discover/entitledMatch.ts`): a query-side mirror of `isEntitled` (`lib/billing/access.ts`): subscription id set with status active/trialing/past_due/paused, or `canceled` with `lsCurrentPeriodEnd > now`, or `planGrantExpiresAt > now`, or `plan: "beta"` with no grant expiry. Lapsed free-month and Pro workspaces are hidden while gated; the owner's toggle is untouched, so paying again restores the listing. A shared-fixture parity test keeps it in lockstep with `isEntitled`; change both together.
 - Renderable Home: `renderableBlocksAggExpr("publicPage.data.home")` (same expression as the sitemap), so "Coming Soon" pages never list.
 
-Optional filters: `businessType` (never `other`) and `q`, a trimmed, 60-char-capped, regex-escaped case-insensitive match on `name` (fine at pre-launch scale; add a text index if it grows). Sort `listedAt desc, _id desc`, keyset cursor `(listedAt, _id)`, limit default 24, max 48.
+Optional filters: `businessType` (never `other`), `countries` (ISO alpha-2 codes, matched with `$in` on `country`) and `q`, a trimmed, 60-char-capped, regex-escaped case-insensitive match on `name` (fine at pre-launch scale; add a text index if it grows). Sort `listedAt desc, _id desc`, keyset cursor `(listedAt, _id)`, limit default 24, max 48.
 
 ## Projection whitelist and the cross-tenant exception
 
@@ -70,7 +70,7 @@ Listing changes on a **live** page are always explicit; a never-published page t
 
 ## Public API
 
-- `GET /api/public/discover?category=&q=&cursor=&limit=` -> `{ items: DiscoverCard[], nextCursor }`.
+- `GET /api/public/discover?category=&country=PH,SG&q=&cursor=&limit=` -> `{ items: DiscoverCard[], nextCursor }`.
 - `GET /api/public/discover/[slug]` -> `DiscoverDetail` (card + `images`), 404 for any non-listed slug (no existence leak).
 - Node runtime, Zod-validated query, generic error bodies (`invalid_query`, `not_found`, `rate_limited`, `server_error`), all `no-store`. Both routes and the server-rendered Discover page share one per-IP bucket `discover:${ip}`: 120 requests per 60s. API requests return `429` with `Retry-After`; the page shows an error when limited. **Omit empty params**: an empty `category=` or `limit=` returns 400.
 
@@ -97,7 +97,7 @@ Listing changes on a **live** page are always explicit; a never-published page t
 | Rules / helpers | `lib/discover/{rules,entitledMatch,firstHomeImage,labels}.ts` |
 | Queries | `lib/db/queries/discover.ts` (`listDiscoverPortfolios`, `getDiscoverPortfolio`) |
 | API | `app/api/public/discover/route.ts`, `app/api/public/discover/[slug]/route.ts` |
-| Public UI | `app/[locale]/(marketing)/discover/page.tsx`, `.../discover/_components/{discover-grid,discover-tile,discover-dialog}.tsx` |
+| Public UI | `app/[locale]/(marketing)/discover/page.tsx`, `.../discover/_components/{discover-grid,discover-tile,discover-dialog,country-filter,country-filter-list}.tsx`, `lib/discover/countries.ts` |
 | Banner | `app/[locale]/(marketing)/_components/discover-banner.tsx`, mounted in `app/[locale]/(marketing)/page.tsx` |
 | Write paths | `app/[locale]/(app)/settings/_actions.ts` (settings save, publish toggle), `app/[locale]/(app)/portfolio/_draftActions.ts` (`publishDraftAction`, cover) |
 | Owner UI | `settings/public-page/{_form,discover-confirm}.tsx`, `portfolio/_components/{PublishDialog,EditorShell}.tsx` |

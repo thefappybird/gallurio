@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getDiscoverPortfolio, listDiscoverPortfolios, type BusinessType } from "@/lib/db/queries/discover";
+import { parseCountries } from "@/lib/discover/countries";
 import { marketingMetadata } from "@/lib/seo/metadata";
 import { BUSINESS_TYPE_VALUES } from "@/lib/validators/workspace";
 import { getClientIp } from "@/lib/server/getClientIp";
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ category?: string | string[]; q?: string | string[]; p?: string | string[] }>;
+  searchParams: Promise<{ category?: string | string[]; country?: string | string[]; q?: string | string[]; p?: string | string[] }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -43,12 +44,13 @@ export default async function DiscoverPage({ params, searchParams }: Props) {
   // Same filter the API accepts: "other" is never a category filter.
   const requested = first(raw.category);
   const category = BUSINESS_TYPE_VALUES.find((v) => v !== "other" && v === requested) as BusinessType | undefined;
+  const countries = parseCountries(first(raw.country));
   const q = (first(raw.q) ?? "").trim().slice(0, 60);
   const candidate = first(raw.p)?.trim();
   const slug = candidate && candidate.length <= 100 && /^[a-z0-9-]+$/i.test(candidate) ? candidate : undefined;
 
   const [{ items, nextCursor }, detail] = await Promise.all([
-    listDiscoverPortfolios({ category, q }),
+    listDiscoverPortfolios({ category, countries, q }),
     slug ? getDiscoverPortfolio(slug) : Promise.resolve(null),
   ]);
 
@@ -64,6 +66,7 @@ export default async function DiscoverPage({ params, searchParams }: Props) {
           initialItems={items}
           initialCursor={nextCursor}
           initialCategory={category ?? null}
+          initialCountries={countries}
           initialQuery={q}
           initialDetail={detail}
         />

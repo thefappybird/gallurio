@@ -41,6 +41,7 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("next-intl/server", () => ({
   setRequestLocale: vi.fn(),
+  getMessages: vi.fn(async () => ({ app: { sidebar: {} } })),
   getTranslations: vi.fn().mockResolvedValue((key: string) => key),
 }));
 
