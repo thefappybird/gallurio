@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sessionsAreSameDayInTz, FALLBACK_TZ } from "./session-validation";
+import { sessionsAreSameDayInTz, splitAtMidnight, FALLBACK_TZ } from "./session-validation";
 
 // Helper: build a session from ISO wall-clock strings in a given timezone.
 // We use UTC strings here and rely on the formatter to convert — the key is
@@ -90,5 +90,49 @@ describe("sessionsAreSameDayInTz", () => {
     it("falls back gracefully to Asia/Manila for the FALLBACK_TZ constant", () => {
       expect(FALLBACK_TZ).toBe("Asia/Manila");
     });
+  });
+});
+
+describe("splitAtMidnight", () => {
+  const split = (start: string, end: string, tz = "Asia/Manila") =>
+    splitAtMidnight(makeSession(start, end), tz).map((s) => [s.startAt.toISOString(), s.endAt.toISOString()]);
+
+  it("leaves a same-day session alone", () => {
+    expect(split("2026-08-15T01:00:00Z", "2026-08-15T09:00:00Z")).toEqual([
+      ["2026-08-15T01:00:00.000Z", "2026-08-15T09:00:00.000Z"],
+    ]);
+  });
+
+  it("splits 8 PM to 2 AM into an evening and a morning", () => {
+    expect(split("2026-08-15T12:00:00Z", "2026-08-15T18:00:00Z")).toEqual([
+      ["2026-08-15T12:00:00.000Z", "2026-08-15T15:59:00.000Z"],
+      ["2026-08-15T16:00:00.000Z", "2026-08-15T18:00:00.000Z"],
+    ]);
+  });
+
+  it("ends a session that stops exactly at midnight at 11:59 PM, with no empty second part", () => {
+    expect(split("2026-08-15T12:00:00Z", "2026-08-15T16:00:00Z")).toEqual([
+      ["2026-08-15T12:00:00.000Z", "2026-08-15T15:59:00.000Z"],
+    ]);
+  });
+
+  it("never ends before it starts when it begins in the last minute of the day", () => {
+    expect(split("2026-08-15T15:59:30Z", "2026-08-15T17:00:00Z")[0]).toEqual([
+      "2026-08-15T15:59:30.000Z",
+      "2026-08-15T15:59:30.000Z",
+    ]);
+  });
+
+  it("finds midnight on the night the clocks change", () => {
+    // New York, 7 PM Mar 7 (UTC-5) to 4 AM Mar 8 (UTC-4).
+    expect(split("2026-03-08T00:00:00Z", "2026-03-08T08:00:00Z", "America/New_York")).toEqual([
+      ["2026-03-08T00:00:00.000Z", "2026-03-08T04:59:00.000Z"],
+      ["2026-03-08T05:00:00.000Z", "2026-03-08T08:00:00.000Z"],
+    ]);
+  });
+
+  it("does not split 24 hours or more", () => {
+    expect(split("2026-08-15T01:00:00Z", "2026-08-16T01:00:00Z")).toHaveLength(1);
+    expect(split("2026-08-14T16:00:00Z", "2026-08-15T16:00:00Z")).toHaveLength(1);
   });
 });

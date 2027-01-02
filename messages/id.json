@@ -1206,7 +1206,7 @@
           "noEvents": "Kami tidak menemukan acara untuk diimpor di file kalender ini.",
           "offline": "Tidak dapat mengunggah file. Periksa koneksi Anda lalu coba lagi."
         },
-        "crossesMidnight": "Mulai dan selesai harus pada hari yang sama di zona waktu ruang kerja ({tz}).",
+        "tooLong": "Ini terlalu panjang untuk diimpor. Durasinya harus kurang dari 24 jam, jadi tambahkan setiap hari secara terpisah.",
         "previewMore": "{count} baris lainnya tidak ditampilkan",
         "groupBlocked": "Baris lain dengan booking_id yang sama memiliki kesalahan, jadi seluruh %booking% ditahan.",
         "columns": {
@@ -1220,6 +1220,7 @@
           "bookingNotFound": "ID %booking% ini tidak cocok dengan %booking% di ruang kerja ini.",
           "clientNotFound": "ID %client% ini tidak cocok dengan %client% di ruang kerja ini.",
           "completedNotPaid": "%Booking% yang selesai harus lunas. Deposit dan pembayaran lunas harus sama dengan jumlah total.",
+          "saveFailed": "Kami tidak dapat menyimpan %booking% ini. Silakan coba lagi.",
           "title": "Kesalahan impor",
           "kindValidation": "Validasi",
           "kindLookup": "Pencarian",
@@ -1284,7 +1285,9 @@
           "truncated": "{field}: terlalu panjang sehingga dipersingkat.",
           "phone_dropped": "{field}: \"{value}\" terlalu panjang untuk nomor telepon, jadi dikosongkan.",
           "deposit_dropped": "{field}: \"{value}\" butuh total yang mencakupnya, jadi dikosongkan.",
-          "timezone_unknown": "{field}: zona waktu \"{value}\" tidak dikenali, jadi jamnya dibaca dalam zona waktu ruang kerja Anda. Mohon periksa."
+          "timezone_unknown": "{field}: zona waktu \"{value}\" tidak dikenali, jadi jamnya dibaca dalam zona waktu ruang kerja Anda. Mohon periksa.",
+          "split_at_midnight": "Melewati tengah malam, jadi akan disimpan sebagai dua shift: {first}, dan {second}.",
+          "ends_at_midnight": "Selesai tepat tengah malam, jadi akan disimpan dengan waktu selesai 23.59: {range}."
         },
         "steps": {
           "upload": "Unggah",

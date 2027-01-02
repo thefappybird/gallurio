@@ -1206,7 +1206,7 @@
           "noEvents": "We found no events to import in this calendar file.",
           "offline": "Couldn't upload the file. Check your connection and try again."
         },
-        "crossesMidnight": "Start and end must fall on the same day in your workspace timezone ({tz}).",
+        "tooLong": "This is too long to import. It must be shorter than 24 hours, so add each day separately.",
         "previewMore": "{count} more rows not shown",
         "groupBlocked": "Another row sharing this booking_id has an error, so the whole %booking% is held back.",
         "columns": {
@@ -1220,6 +1220,7 @@
           "bookingNotFound": "This %booking% ID does not match a %booking% in this workspace.",
           "clientNotFound": "This %client% ID does not match a %client% in this workspace.",
           "completedNotPaid": "A completed %booking% must be fully paid. The deposit and paid payments must equal the total.",
+          "saveFailed": "We couldn't save this %booking%. Please try again.",
           "title": "Import errors",
           "kindValidation": "Validation",
           "kindLookup": "Lookup",
@@ -1284,7 +1285,9 @@
           "truncated": "{field}: was too long and was shortened.",
           "phone_dropped": "{field}: \"{value}\" is too long for a phone number, so it was left blank.",
           "deposit_dropped": "{field}: \"{value}\" needs a total that covers it, so it was left blank.",
-          "timezone_unknown": "{field}: we don't know the time zone \"{value}\", so the time is read in your workspace's time zone. Please check it."
+          "timezone_unknown": "{field}: we don't know the time zone \"{value}\", so the time is read in your workspace's time zone. Please check it.",
+          "split_at_midnight": "Runs past midnight, so it will be saved as two shifts: {first}, and {second}.",
+          "ends_at_midnight": "Ends at midnight, so it will be saved as ending at 11:59 PM: {range}."
         },
         "steps": {
           "upload": "Upload",

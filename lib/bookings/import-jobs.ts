@@ -13,7 +13,7 @@ import type { BookingImportRowInput } from "@/lib/validators/booking";
 import { recordBookingForClient, syncBookingPaymentsForClient } from "@/lib/db/clientTransactions";
 import { isCompletionEligible, normalizePayments } from "@/lib/bookings/payment-rules";
 import { resolveFxFreeze } from "@/lib/pricing/fxRates";
-import { sessionsAreSameDayInTz, FALLBACK_TZ } from "@/lib/bookings/session-validation";
+import { sessionsAreSameDayInTz, splitAtMidnight, FALLBACK_TZ } from "@/lib/bookings/session-validation";
 import {
   groupImportRows,
   MAX_SESSIONS_PER_BOOKING,
@@ -362,24 +362,20 @@ export async function processImportRows(
       }
     }
 
-    // Authoritative tz-aware single-day check. The Zod schema performs a cheap
-    // UTC-day guard; this catches wall-time midnight crossings in the workspace
-    // timezone (e.g. Philippines UTC+8: 21:00→02:00 wall-time is same UTC day).
-    const sessions = parsedRows.map((r) => ({
-      startAt: r.startAt,
-      endAt: r.endAt ?? r.startAt,
-    }));
-    const tzCheck = sessionsAreSameDayInTz(
-      sessions,
-      ctx.workspace.timezone ?? FALLBACK_TZ
+    // Sessions are single-day in the workspace timezone: one that runs past
+    // midnight is saved as two, and only a longer one is refused.
+    const timeZone = ctx.workspace.timezone ?? FALLBACK_TZ;
+    const sessions = parsedRows.flatMap((r) =>
+      splitAtMidnight({ startAt: r.startAt, endAt: r.endAt ?? r.startAt }, timeZone)
     );
+    const tzCheck = sessionsAreSameDayInTz(sessions, timeZone);
     if (!tzCheck.ok) {
       await failGroup({
         index: i,
         row: raw,
         field: "endAt",
         kind: "validation",
-        message: "Session must start and end on the same day in the workspace timezone.",
+        message: "A session must be shorter than 24 hours.",
       });
       return;
     }
@@ -493,7 +489,7 @@ export async function processImportRows(
           index: i,
           row: raw,
           kind: "server",
-          message: err instanceof Error ? err.message.slice(0, 200) : "Unknown server error",
+          message: "booking_save_failed",
         });
       } finally {
         await updateSession.endSession();
@@ -708,13 +704,12 @@ export async function processImportRows(
     } catch (err) {
       if (err instanceof Error && err.message === "import_job_claim_lost") throw err;
       console.error("[bookings.import] row transaction failed", { index: i, err });
+      const clientMissing = err instanceof Error && err.message === "client_not_found_in_workspace";
       await failGroup({
         index: i,
         row: raw,
-        kind: err instanceof Error && err.message === "client_not_found_in_workspace"
-          ? "lookup"
-          : "server",
-        message: err instanceof Error ? err.message.slice(0, 200) : "Unknown server error",
+        kind: clientMissing ? "lookup" : "server",
+        message: clientMissing ? "client_not_found_in_workspace" : "booking_save_failed",
       });
     } finally {
       await session.endSession();

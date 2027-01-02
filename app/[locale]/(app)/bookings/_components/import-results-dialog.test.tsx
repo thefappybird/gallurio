@@ -64,7 +64,16 @@ describe("ImportResultsDialog", () => {
     renderDialog(true);
     // Each error row shows its message.
     expect(screen.getByText("Title is required")).toBeDefined();
-    expect(screen.getByText("Database write failed")).toBeDefined();
+    expect(screen.getByText("We couldn't save this booking. Please try again.")).toBeDefined();
+  });
+
+  it("never shows a raw database error, and only suggests fixing rows that can be fixed", () => {
+    const { unmount } = renderDialog(true, [SERVER_ERROR]);
+    expect(screen.queryByText("Database write failed")).not.toBeInTheDocument();
+    expect(screen.queryByText(/fix the rows above/i)).not.toBeInTheDocument();
+    unmount();
+    renderDialog(true);
+    expect(screen.getByText(/fix the rows above/i)).toBeInTheDocument();
   });
 
   it("translates known import failures before showing them", () => {
@@ -134,7 +143,7 @@ describe("ImportResultsDialog", () => {
   it("does not render when closed", () => {
     renderDialog(false);
     expect(screen.queryByText("Title is required")).toBeNull();
-    expect(screen.queryByText("Database write failed")).toBeNull();
+    expect(screen.queryByText(/couldn't save this booking/i)).toBeNull();
   });
 
   it("renders nothing in the error list when errors array is empty", () => {

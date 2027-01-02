@@ -171,6 +171,7 @@ Composed, app-specific shared components.
 | `lib/bookings/candle-split.ts` | `splitSessionIntoCandles` | Split multi-day session into per-day candles; overnight + past-day handling |
 | `lib/bookings/session-edits.ts` | `startOfDay`, `endOfDay`, `countDays`, `countPastDays`, `splitDayOut`, `shiftSession`, `shiftSessionTimes` | Session date math + edit operations (past/future split) |
 | `lib/bookings/session-validation.ts` | `sessionsAreSameDayInTz` | Verify session start/end same calendar day in workspace tz |
+| `lib/bookings/session-validation.ts` | `splitAtMidnight` | Turn a session that runs past midnight into two single-day ones |
 | `lib/bookings/status-style.ts` | `STATUS_COLOR_VAR`, `STATUS_ORDER`, `CONFLICT_COLOR_VAR` | Canonical booking-status CSS var map + status ordering; `CONFLICT_COLOR_VAR = "var(--danger)"` is the conflict candle color token (mirrors `--danger` in `app/globals.css`) — used by table pills, calendar candles, and legend |
 
 ### `lib/inquiries/`

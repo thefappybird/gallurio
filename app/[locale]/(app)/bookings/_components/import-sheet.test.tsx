@@ -555,13 +555,13 @@ describe("ImportSheet", () => {
     }
   });
 
-  it("fails a row that crosses midnight in the workspace timezone", async () => {
-    // 09:00Z-17:00Z is one UTC day, which is all the Zod schema compares, but
-    // 17:00-01:00 in Manila. The route rejects it at commit; previewing it as
-    // valid is how a clean-looking file failed on submit.
+  it("explains midnight crossings in the workspace timezone: split, trimmed, or too long", async () => {
+    // 09:00Z-17:00Z is one UTC day, but 17:00-01:00 in Manila.
     const csv = [
       "clientName,clientEmail,startAt,endAt,title",
       "Jane Smith,,2026-09-12T09:00:00.000Z,2026-09-12T17:00:00.000Z,Overnight",
+      "Jane Smith,,2026-09-13T09:00:00.000Z,2026-09-13T16:00:00.000Z,Until midnight",
+      "Jane Smith,,2026-09-14T09:00:00.000Z,2026-09-15T09:00:00.000Z,Whole day",
     ].join("\n");
     const restore = mockFileReader(csv);
     try {
@@ -575,8 +575,11 @@ describe("ImportSheet", () => {
       });
 
       await waitFor(() => {
-        expect(screen.getAllByText(/same day in your workspace timezone/i)[0]).toBeInTheDocument();
+        expect(screen.getAllByText(/must be shorter than 24 hours/i)[0]).toBeInTheDocument();
       });
+      expect(screen.getAllByText(/saved as two shifts: Sep 12, 2026.*11:59.*Sep 13, 2026.*1:00/i)[0]).toBeInTheDocument();
+      expect(screen.getAllByText(/saved as ending at 11:59/i)[0]).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /import 2 booking/i })).toBeInTheDocument();
     } finally {
       restore();
     }

@@ -22,7 +22,7 @@ import { SheetResizeHandle, useSheetResize } from "@/components/ui/sheet-resize"
 import { Button } from "@/components/ui/button";
 import { parseCsv, decodeCsvBytes, isProbablyText } from "@/lib/utils/csv-parse";
 import { EVENT_TYPES, bookingImportRowSchema } from "@/lib/validators/booking";
-import { sessionsAreSameDayInTz } from "@/lib/bookings/session-validation";
+import { sessionsAreSameDayInTz, splitAtMidnight } from "@/lib/bookings/session-validation";
 import {
   MAPPABLE_FIELDS,
   applyMapping,
@@ -37,7 +37,7 @@ import {
   isAmbiguousDateColumn,
   type DateOrder,
 } from "@/lib/bookings/import-normalize";
-import { formatImportInstant } from "./import-format";
+import { formatImportInstant, formatImportRange } from "./import-format";
 import { FALLBACK_TZ } from "@/lib/utils/timezone";
 import type {
   ImportResult,
@@ -359,27 +359,30 @@ export function ImportSheet({
           };
         }
 
-        // The schema only compares UTC days, which is blind to a wall-time
-        // midnight crossing: 09:00Z–17:00Z is one UTC day but 17:00–01:00 in
-        // Manila. The route rejects that at commit, so previewing it as valid
-        // is how a clean-looking file failed on submit.
-        const sameDay = sessionsAreSameDayInTz(
-          [{ startAt: result.data.startAt, endAt: result.data.endAt ?? result.data.startAt }],
-          timeZone
-        );
-        if (!sameDay.ok) {
+        // The route splits a session at the workspace's midnight the same way,
+        // and refuses what is still longer than a day.
+        const session = { startAt: result.data.startAt, endAt: result.data.endAt ?? result.data.startAt };
+        const parts = splitAtMidnight(session, timeZone);
+        if (!sessionsAreSameDayInTz(parts, timeZone).ok) {
           return {
             ...base,
             valid: false,
-            error: t("crossesMidnight", { tz: timeZone }),
+            error: t("tooLong"),
             errorField: "endAt",
           };
         }
 
-        return { ...base, valid: true, error: null };
+        const notes = [...base.notes];
+        if (parts.length > 1) {
+          const [first, second] = parts.map((p) => formatImportRange(p, locale, timeZone));
+          notes.push(tNotes("split_at_midnight", { first, second }));
+        } else if (parts[0].endAt < session.endAt) {
+          notes.push(tNotes("ends_at_midnight", { range: formatImportRange(parts[0], locale, timeZone) }));
+        }
+        return { ...base, notes, valid: true, error: null };
       });
     },
-    [mappedRows, mapping, sourceRows, timeZone, t, tCoerce, tNotes, fieldLabel]
+    [mappedRows, mapping, sourceRows, timeZone, locale, t, tCoerce, tNotes, fieldLabel]
   );
 
   // Rows sharing a booking_id are ONE booking, and the route rebuilds its

@@ -1206,7 +1206,7 @@
           "noEvents": "Wala kaming nakitang event na mai-import sa calendar file na ito.",
           "offline": "Hindi ma-upload ang file. Suriin ang koneksyon mo at subukan ulit."
         },
-        "crossesMidnight": "Ang simula at katapusan ay dapat sa iisang araw sa timezone ng workspace ({tz}).",
+        "tooLong": "Masyado itong mahaba para i-import. Dapat mas maikli sa 24 na oras, kaya idagdag nang hiwalay ang bawat araw.",
         "previewMore": "{count} pang row ang hindi ipinapakita",
         "groupBlocked": "May error ang ibang row na kapareho ng booking_id na ito, kaya hindi muna ipapasok ang buong %booking%.",
         "columns": {
@@ -1220,6 +1220,7 @@
           "bookingNotFound": "Walang tumutugmang %booking% ID sa workspace na ito.",
           "clientNotFound": "Walang tumutugmang %client% ID sa workspace na ito.",
           "completedNotPaid": "Dapat ganap na bayad ang nakumpletong %booking%. Kailangang tumugma sa kabuuan ang deposito at mga bayad na payment.",
+          "saveFailed": "Hindi namin na-save ang %booking% na ito. Pakisubukang muli.",
           "title": "Mga error sa import",
           "kindValidation": "Validation",
           "kindLookup": "Lookup",
@@ -1284,7 +1285,9 @@
           "truncated": "{field}: masyadong mahaba kaya pinaikli.",
           "phone_dropped": "{field}: \"{value}\" ay masyadong mahaba para sa numero ng telepono, kaya iniwang blangko.",
           "deposit_dropped": "{field}: \"{value}\" ay nangangailangan ng kabuuang sasaklaw dito, kaya iniwang blangko.",
-          "timezone_unknown": "{field}: hindi namin kilala ang time zone na \"{value}\", kaya binasa ang oras sa time zone ng workspace mo. Pakisuri ito."
+          "timezone_unknown": "{field}: hindi namin kilala ang time zone na \"{value}\", kaya binasa ang oras sa time zone ng workspace mo. Pakisuri ito.",
+          "split_at_midnight": "Lampas ito sa hatinggabi, kaya ise-save ito bilang dalawang shift: {first}, at {second}.",
+          "ends_at_midnight": "Nagtatapos ito sa hatinggabi, kaya ise-save na magtatapos nang 11:59 PM: {range}."
         },
         "steps": {
           "upload": "Mag-upload",

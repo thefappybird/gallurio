@@ -1209,6 +1209,8 @@ describe("POST /api/bookings/import", () => {
       expect(body.skipped).toBe(1);
       expect(body.errors).toHaveLength(1);
       expect(body.errors[0].kind).toBe("server");
+      // The raw cause stays in the server log.
+      expect(body.errors[0].message).toBe("booking_save_failed");
       expect(body.errors[0].index).toBe(0);
     } finally {
       spy?.mockRestore();
@@ -1341,14 +1343,8 @@ describe("POST /api/bookings/import", () => {
 
   // --- Issue 4: timezone-aware session validation ---
 
-  it("rejects a session that crosses midnight in the workspace timezone (UTC-safe but tz-unsafe)", async () => {
-    // Philippines is UTC+8. 20:00→00:30 UTC = 04:00→08:30 Philippine time — same
-    // UTC date but crosses midnight in UTC+8. This test verifies the tz check
-    // catches what the UTC-day guard misses.
-    //
-    // 2026-07-14T16:00:00Z = 2026-07-15 00:00 PHT (midnight boundary)
-    // 2026-07-14T15:00:00Z = 2026-07-14 23:00 PHT → 2026-07-14T16:30:00Z = 2026-07-15 00:30 PHT
-    // These are the same UTC date but cross the PHT midnight.
+  it("saves a session that crosses midnight in the workspace timezone as one booking with two sessions", async () => {
+    // 2026-07-14T16:00:00Z = 2026-07-15 00:00 PHT: one UTC date, two days in Manila.
     const crossMidnightPHT = {
       ...VALID_ROW,
       startAt: "2026-07-14T15:00:00Z", // 23:00 PHT July 14
@@ -1357,10 +1353,24 @@ describe("POST /api/bookings/import", () => {
     // Workspace timezone is Asia/Manila (FALLBACK_TZ) since the mock doesn't set it.
     const res = await callImport([crossMidnightPHT]);
     const body = await res.json();
+    expect(body).toMatchObject({ created: 1, shifts: 2, errors: [] });
+    const saved = await Booking.find({}).lean();
+    expect(saved).toHaveLength(1);
+    expect(saved[0].sessions.map((s) => [s.startAt.toISOString(), s.endAt.toISOString()])).toEqual([
+      ["2026-07-14T15:00:00.000Z", "2026-07-14T15:59:00.000Z"],
+      ["2026-07-14T16:00:00.000Z", "2026-07-14T16:30:00.000Z"],
+    ]);
+    expect(saved[0].lastSessionEnd?.toISOString()).toBe("2026-07-14T16:30:00.000Z");
+  });
+
+  it("rejects a session of 24 hours or more", async () => {
+    const res = await callImport([
+      { ...VALID_ROW, startAt: "2026-07-14T02:00:00Z", endAt: "2026-07-15T02:00:00Z" },
+    ]);
+    const body = await res.json();
     expect(body.created).toBe(0);
-    expect(body.errors).toHaveLength(1);
-    expect(body.errors[0].kind).toBe("validation");
-    expect(body.errors[0].message).toMatch(/same day in the workspace timezone/i);
+    expect(body.errors[0]).toMatchObject({ kind: "validation", field: "endAt" });
+    expect(body.errors[0].message).toMatch(/shorter than 24 hours/i);
   });
 
   it("accepts a session that looks cross-midnight UTC but is same-day in workspace timezone", async () => {

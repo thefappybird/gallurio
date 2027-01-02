@@ -171,29 +171,40 @@ test.describe("calendar import, saved for real", () => {
       event("p1", "DTSTART:20280401T010000Z", "SUMMARY:PART good"),
       event("p2", "DTSTART;TZID=Asia/Manila:20280402T200000", "DTEND;TZID=Asia/Manila:20280403T020000", "SUMMARY:PART overnight"),
       event("p3", "DTSTART;VALUE=DATE:20280404", "DTEND;VALUE=DATE:20280407", "SUMMARY:PART three days"),
+      event("p9", "DTSTART;TZID=Asia/Manila:20280405T180000", "DTEND;TZID=Asia/Manila:20280406T000000", "SUMMARY:PART until midnight"),
       event("p4", "DTSTART:20280408T050000Z", "DTEND:20280408T010000Z", "SUMMARY:PART backwards"),
       event("p5", "DTSTART:20280409T010000Z"),
       event("p6", "DTSTART:notadate", "SUMMARY:PART unreadable"),
       event("p7", "DTSTART:20280410T010000Z", `SUMMARY:PART long ${"x".repeat(300)}`, `DESCRIPTION:${"n".repeat(5000)}`),
       event("p8", "DTSTART:20280411T010000Z", "SUMMARY:PART odd guest", "ATTENDEE;CN=Exchange Person:invalid:nomail"),
     )));
-    await expect(page.getByText("7 row(s) found")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText("8 row(s) found")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText("1 event couldn't be read and was left out.")).toBeVisible();
     await shot(page, "partial-review");
-    await page.getByText(/^4 skipped/).click();
+    await page.getByText(/^3 skipped/).click();
     const errors = page.getByRole("dialog", { name: "Import errors" });
-    await expect(errors).toContainText("PART overnight");
-    await expect(errors).toContainText("Start and end must fall on the same day");
+    await expect(errors).toContainText("PART three days");
+    await expect(errors).toContainText("must be shorter than 24 hours");
     await expect(errors).toContainText("End must be on or after start");
     await expect(errors).toContainText("Nothing has been imported yet");
     await shot(page, "partial-errors");
     await page.keyboard.press("Escape");
-    await importButton(page, 3).click();
-    await expect(page.getByText(/^3 .* imported successfully/)).toBeVisible({ timeout: 60_000 });
+    await page.getByText(/^4 with notes/).click();
+    const notes = page.getByRole("dialog", { name: "Import notes" });
+    await expect(notes).toContainText("PART overnight");
+    await expect(notes).toContainText("saved as two shifts");
+    await expect(notes).toContainText("saved as ending at 11:59");
+    await shot(page, "partial-notes");
+    await page.keyboard.press("Escape");
+    await importButton(page, 5).click();
+    await expect(page.getByText(/^5 .* and 6 shifts imported successfully/)).toBeVisible({ timeout: 60_000 });
     const saved = await bookings(/^PART/);
-    expect(saved.map((b) => b.title.slice(0, 14))).toEqual(["PART good", "PART long xxxx", "PART odd guest"]);
-    expect(saved[1].title.length).toBeLessThanOrEqual(160);
-    expect(saved[1].notes.length).toBeLessThanOrEqual(2000);
+    expect(saved.map((b) => b.title.slice(0, 14))).toEqual(["PART good", "PART overnight", "PART until mid", "PART long xxxx", "PART odd guest"]);
+    const times = (i: number) => saved[i].sessions.map((s: { startAt: Date; endAt: Date }) => [s.startAt.toISOString().slice(0, 16), s.endAt.toISOString().slice(0, 16)]);
+    expect(times(1)).toEqual([["2028-04-02T12:00", "2028-04-02T15:59"], ["2028-04-02T16:00", "2028-04-02T18:00"]]);
+    expect(times(2)).toEqual([["2028-04-05T10:00", "2028-04-05T15:59"]]);
+    expect(saved[3].title.length).toBeLessThanOrEqual(160);
+    expect(saved[3].notes.length).toBeLessThanOrEqual(2000);
     expect((await clients(/^Exchange Person$/))[0].email ?? null).toBeNull();
   });
 
@@ -211,7 +222,8 @@ test.describe("calendar import, saved for real", () => {
       await expect(errors).toContainText("HALF broken", { timeout: 60_000 });
       await expect(errors).toContainText("Imported 2 · Updated 0 · Skipped 1");
       await shot(page, "partial-saved");
-      console.log("server failure text:", (await errors.locator("p.text-destructive").allInnerTexts()).join(" | "));
+      await expect(errors.locator("p.text-destructive")).toHaveText(/^We couldn't save this .*\. Please try again\.$/);
+      await expect(errors).not.toContainText("Fix the rows above");
       await page.keyboard.press("Escape");
       await expect(sheet(page).getByRole("button", { name: "View 1 error(s)" })).toBeVisible();
     } finally {
@@ -343,8 +355,8 @@ test.describe("calendar import, saved for real", () => {
     expect(await clients(/^CRASH series$/)).toHaveLength(1);
     expect((await latestJob())!.result).toMatchObject({ created: 400, errors: [] });
     // The open page finds out by itself. (A restarted dev server may reload it, which also closes the sheet.)
-    await expect(sheet(page)).toBeHidden({ timeout: 60_000 });
-    await expect(page.getByRole("cell", { name: /^CRASH/ }).first()).toBeVisible({ timeout: 60_000 });
+    await expect(sheet(page)).toBeHidden({ timeout: 180_000 });
+    await expect(page.getByRole("cell", { name: /^CRASH/ }).first()).toBeVisible({ timeout: 180_000 });
     console.log("after the crash the page", loads.length ? "was reloaded by the dev server" : "stayed open", "| messages:", [...new Set(messages)].join(" / "));
     expect(loads.length > 0 || messages.some((m) => /^400 .* imported successfully/.test(m))).toBe(true);
   });
@@ -390,7 +402,7 @@ test.describe("calendar import, saved for real", () => {
     await expect(page.getByText("500 row(s) found")).toBeVisible({ timeout: 30_000 });
     const started = Date.now();
     await importButton(page, 500).click();
-    await expect(page.getByText(/^500 .* imported successfully/)).toBeVisible({ timeout: 240_000 });
+    await expect(page.getByText(/^500 .* imported successfully/).first()).toBeVisible({ timeout: 240_000 });
     console.log("500 events took", Math.round((Date.now() - started) / 1000), "s");
     expect(await bookings(/^MANY/)).toHaveLength(500);
   });
