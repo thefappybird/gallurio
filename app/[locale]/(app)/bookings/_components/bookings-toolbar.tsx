@@ -26,6 +26,7 @@ import {
   preloadImportSheet,
   preloadInvoiceThemeDialog,
 } from "./bookings-toolbar-dynamic";
+import { ClientFilter, type SelectedClient } from "./client-filter";
 import { TeamPicker } from "./team-picker";
 import { BOOKING_IMPORT_PROGRESS_EVENT, type BookingImportProgress } from "@/lib/bookings/import-progress";
 import { ImportProgressRing, importProgressPercent } from "./import-progress-ring";
@@ -47,11 +48,13 @@ export function BookingsToolbar({
   canCreate = true,
   teams = [],
   selectedTeams = [],
+  selectedClient = null,
   isOwner = false,
   initialInvoiceTheme,
   invoicePortfolioBrandKit = null,
   invoiceSavedThemes = [],
   invoiceThemeBusiness,
+  ownEmails,
   onPendingChange,
 }: {
   defaultCurrency: string;
@@ -78,6 +81,8 @@ export function BookingsToolbar({
   teams?: BookingTeamOption[];
   /** Currently selected team ids. Empty = all teams. */
   selectedTeams?: string[];
+  /** Client the list is narrowed to, if any. */
+  selectedClient?: SelectedClient | null;
   /** Whether the current user is a workspace owner. */
   isOwner?: boolean;
   /** Workspace's current invoice PDF theme — seeds the Invoice theme dialog. */
@@ -85,6 +90,8 @@ export function BookingsToolbar({
   invoicePortfolioBrandKit?: InvoicePortfolioBrandKit | null;
   invoiceSavedThemes?: InvoiceSavedTheme[];
   invoiceThemeBusiness?: InvoiceThemePreviewBusiness;
+  /** The studio's own addresses, for telling the client apart in calendar files. */
+  ownEmails?: string[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -210,6 +217,7 @@ export function BookingsToolbar({
     const p = new URLSearchParams();
     if (status && status !== ALL) p.set("status", status);
     if (q) p.set("q", q);
+    if (selectedClient) p.set("client", selectedClient.id);
     // Opt-out params: only sent when the filter is OFF, so the exported rows
     // match the table for both toggles.
     if (!includeCancelled) p.set("includeCancelled", "0");
@@ -217,7 +225,7 @@ export function BookingsToolbar({
     if (from) p.set("from", from);
     if (to) p.set("to", to);
     return p.toString();
-  }, [status, q, includeCancelled, showPast, from, to]);
+  }, [status, q, selectedClient, includeCancelled, showPast, from, to]);
 
   // pushParams reads searchParams via a ref so its identity only changes when
   // router or pathname changes — never on every searchParams object replacement.
@@ -255,10 +263,10 @@ export function BookingsToolbar({
   }, [q, pushParams]);
 
   return (
-    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between mb-2">
+    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center mb-2">
       <div
         data-testid="booking-filter-controls"
-        className="flex min-w-0 flex-1 flex-wrap items-center gap-3"
+        className="flex min-w-0 flex-1 flex-wrap items-center gap-3 sm:contents"
       >
         <div className="relative w-full min-[420px]:w-64 sm:w-80">
           <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -269,6 +277,11 @@ export function BookingsToolbar({
             className="ps-8"
           />
         </div>
+
+        <ClientFilter
+          selected={selectedClient}
+          onChange={(id) => pushParams({ client: id, page: null })}
+        />
 
         {/* Status filter — a plain dropdown in BOTH views (the calendar status
             legend was retired; status now shows per-candle as a pill). */}
@@ -344,9 +357,9 @@ export function BookingsToolbar({
         </div>
       </div>
 
-      <div className="flex min-w-0 w-full flex-wrap items-center gap-2 sm:w-auto">
+      <div className="flex min-w-0 w-full flex-wrap items-center gap-2 sm:ms-auto sm:w-auto">
         <ClearFiltersButton
-          paramKeys={["q", "status", "includeCancelled", "showPast", "from", "to"]}
+          paramKeys={["q", "client", "status", "includeCancelled", "showPast", "from", "to"]}
         />
         {isOwner && canCreate ? (
           <Button
@@ -429,6 +442,7 @@ export function BookingsToolbar({
             runningJobProgress={importProgress}
             defaultCurrency={defaultCurrency}
             workspaceTimezone={workspaceTimezone}
+            ownEmails={ownEmails}
             teams={teams}
           />
         ) : null}

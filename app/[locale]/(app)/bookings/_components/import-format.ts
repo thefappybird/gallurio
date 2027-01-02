@@ -22,3 +22,15 @@ export function formatImportInstant(
     return iso;
   }
 }
+
+/** "Sep 12, 2026, 5:00 – 11:59 PM" in the workspace timezone and active locale. */
+export function formatImportRange(
+  { startAt, endAt }: { startAt: Date; endAt: Date },
+  locale: string,
+  timeZone: string
+): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone }).formatRange(
+    startAt,
+    endAt
+  );
+}

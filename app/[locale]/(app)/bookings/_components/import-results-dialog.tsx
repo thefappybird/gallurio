@@ -52,14 +52,17 @@ function ErrorRow({ entry, tone }: { entry: ImportErrorEntry; tone: "error" | "n
     lookup: t("kindLookup"),
     server: t("kindServer"),
   };
+  // By kind, not message: results saved before this wording hold the raw error.
   const message =
-    entry.message === "booking_not_found_in_workspace"
-      ? t("bookingNotFound")
-      : entry.message === "client_not_found_in_workspace"
-        ? t("clientNotFound")
-        : entry.message === "completed_booking_not_paid"
-          ? t("completedNotPaid")
-          : entry.message;
+    entry.kind === "server"
+      ? t("saveFailed")
+      : entry.message === "booking_not_found_in_workspace"
+        ? t("bookingNotFound")
+        : entry.message === "client_not_found_in_workspace"
+          ? t("clientNotFound")
+          : entry.message === "completed_booking_not_paid"
+            ? t("completedNotPaid")
+            : entry.message;
 
   return (
     <div className="border-b border-border last:border-0">
@@ -133,6 +136,8 @@ function ErrorRow({ entry, tone }: { entry: ImportErrorEntry; tone: "error" | "n
 export function ImportResultsDialog({ open, onClose, errors, summary, tone = "error" }: Props) {
   const t = useTranslations("app.bookings.import.results");
   const [showAll, setShowAll] = useState(false);
+  // Nothing in the file to fix when every row failed on our side.
+  const fixable = errors.some((e) => e.kind !== "server");
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -164,7 +169,7 @@ export function ImportResultsDialog({ open, onClose, errors, summary, tone = "er
         <div className="flex items-center justify-between gap-3 border-t border-border bg-muted/30 px-4 py-3 text-xs text-muted-foreground">
           {summary ? <span>{t("summary", summary)}</span> : null}
           <span className={cn(!summary && "ms-auto")}>
-            {summary ? t("hint") : tone === "note" ? t("notesHint") : t("previewHint")}
+            {summary ? (fixable ? t("hint") : null) : tone === "note" ? t("notesHint") : t("previewHint")}
           </span>
         </div>
       </DialogContent>

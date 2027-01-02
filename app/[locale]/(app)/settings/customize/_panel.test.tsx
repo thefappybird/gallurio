@@ -6,7 +6,7 @@
  * @/lib/i18n/navigation: already stubbed via vitest alias in vitest.config.ts.
  */
 import { describe, it, expect, vi } from "vitest";
-import { screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { screen, fireEvent, waitFor, act, within } from "@testing-library/react";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { renderWithProviders } from "@/test-utils/render";
 import { CustomizePanel } from "./_panel";
@@ -155,7 +155,23 @@ describe("CustomizePanel", () => {
       return { action, toast };
     }
 
-    it("owner: selecting a preset checks it optimistically and calls the action", async () => {
+    it("owner: a save that never reaches the server keeps the choice and says so", async () => {
+      const { action, toast } = await mocks();
+      action.mockRejectedValue(new Error("offline"));
+      renderWithProviders(
+        <Wrapper>
+          <CustomizePanel role="owner" vocabularyPreset={null} businessPreset="venue" />
+        </Wrapper>
+      );
+      fireEvent.click(screen.getByRole("radio", { name: /Photographer/ }));
+      fireEvent.click(screen.getByRole("button", { name: /^Save/ }));
+      await waitFor(() => expect(toast.error).toHaveBeenCalledOnce());
+      expect(screen.getByRole("radio", { name: /Photographer/ })).toBeChecked();
+      // The button leaves its loading state just after the message appears.
+      await waitFor(() => expect(screen.getByRole("button", { name: /^Save/ })).toBeEnabled());
+    });
+
+    it("owner: picking a preset rewords the menu preview but saves nothing until confirmed", async () => {
       const { action } = await mocks();
       let resolveAction!: (v: { ok: true }) => void;
       action.mockReturnValue(new Promise((r) => (resolveAction = r)));
@@ -168,12 +184,34 @@ describe("CustomizePanel", () => {
       const photographer = screen.getByRole("radio", { name: /Photographer/ });
       fireEvent.click(photographer);
       expect(photographer).toBeChecked();
+      expect(action).not.toHaveBeenCalled();
+      const menu = within(screen.getByTestId("vocabulary-preview"));
+      expect(menu.getByText("Sessions")).toBeInTheDocument();
+      expect(menu.getByText("Dashboard")).toBeInTheDocument();
+      expect(screen.getByText("Previewing Photographer")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
       expect(action).toHaveBeenCalledWith("photographer");
       resolveAction({ ok: true });
       await waitFor(() => expect(photographer).not.toBeDisabled());
     });
 
-    it("owner: failed save rolls back selection and shows an error toast", async () => {
+    it("owner: discard returns the preview and the choice to what is saved", async () => {
+      const { action } = await mocks();
+      renderWithProviders(
+        <Wrapper>
+          <CustomizePanel role="owner" vocabularyPreset={null} businessPreset="standard" />
+        </Wrapper>
+      );
+      expect(screen.getByRole("button", { name: "Discard" })).toBeDisabled();
+      fireEvent.click(screen.getByRole("radio", { name: /Photographer/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Discard" }));
+      expect(screen.getByRole("radio", { name: /Match business type/ })).toBeChecked();
+      expect(within(screen.getByTestId("vocabulary-preview")).getByText("Bookings")).toBeInTheDocument();
+      expect(action).not.toHaveBeenCalled();
+    });
+
+    it("owner: failed save keeps the choice for a retry and shows an error toast", async () => {
       const { action, toast } = await mocks();
       action.mockResolvedValue({ error: "nope" });
       renderWithProviders(
@@ -182,9 +220,10 @@ describe("CustomizePanel", () => {
         </Wrapper>
       );
       fireEvent.click(screen.getByRole("radio", { name: /Planner/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
       await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
-      expect(screen.getByRole("radio", { name: /Venue/ })).toBeChecked();
-      expect(screen.getByRole("radio", { name: /Planner/ })).not.toBeChecked();
+      expect(screen.getByRole("radio", { name: /Planner/ })).toBeChecked();
+      await waitFor(() => expect(screen.getByRole("button", { name: "Save changes" })).toBeEnabled());
     });
 
     it("staff: read-only, radios disabled, note shown, no action call", async () => {
@@ -195,6 +234,9 @@ describe("CustomizePanel", () => {
         </Wrapper>
       );
       expect(screen.getByText("Set by your workspace owner.")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
+      // Staff preview the menu staff actually have.
+      expect(within(screen.getByTestId("vocabulary-preview")).queryByText("Dashboard")).not.toBeInTheDocument();
       const radios = screen.getAllByRole("radio");
       expect(radios).toHaveLength(9);
       radios.forEach((r) => expect(r).toBeDisabled());

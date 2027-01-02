@@ -244,6 +244,8 @@ export const bookingImportRowSchema = z
     bookingId: z.string().trim().optional().transform((v) => v || undefined),
     clientId: z.string().trim().optional().transform((v) => v || undefined),
     sessionIndex: z.string().trim().optional(),
+    /** Ties rows without an email to one new client, within this import only. */
+    clientKey: z.string().trim().max(200).optional().transform((v) => v || undefined),
     clientPhone: z.string().trim().max(30).optional().transform((v) => v || undefined),
     locationLat: z.preprocess(
       (v) => (v === "" || v == null ? undefined : Number(v)),

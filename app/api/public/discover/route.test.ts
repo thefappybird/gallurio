@@ -57,6 +57,16 @@ describe("GET /api/public/discover", () => {
     },
   );
 
+  it("passes valid countries as a list and rejects a value naming none", async () => {
+    await GET(req("?country=ph,SG,zz"));
+    expect(listMock).toHaveBeenCalledWith({ countries: ["PH", "SG"] });
+
+    listMock.mockClear();
+    expect((await GET(req("?country=$ne"))).status).toBe(400);
+    expect((await GET(req(`?country=${"PH,".repeat(500)}`))).status).toBe(400);
+    expect(listMock).not.toHaveBeenCalled();
+  });
+
   it("throttles at 120 req/min per IP with 429, Retry-After and no-store before touching the query", async () => {
     const ip = "9.9.9.6";
     for (let i = 0; i < 120; i += 1) {

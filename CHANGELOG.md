@@ -3,6 +3,24 @@
 All notable changes to this project are documented in this file.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [1.8.0] - 2027-01-02
+
+Release PR #131 (calendar file import, client filter, and Discover country filter).
+
+### Added
+- Calendar files (`.ics`) can be imported as bookings, alongside CSV and XLSX. Repeating events are added from one year back to three months ahead, and a calendar with more than 500 events asks for a date range. Events that can't be read are left out and counted.
+- A "Find a client" button on the bookings page filters bookings to one client. Exports follow the filter.
+- Discover has a searchable country filter with flags that accepts several countries at once.
+- "List on Discover" in the publish dialog has an info hint explaining what it does.
+
+### Changed
+- The import steps are clickable in both directions. Close and Continue sit side by side, with the result message on its own row below.
+- Imported events and spreadsheet rows that run past midnight are saved as one booking with two shifts instead of being skipped. Ones that end exactly at midnight are saved as ending at 11:59 PM. Both are noted in the review step; 24 hours or longer is still left out.
+- In Settings → Customize, the menu preview sits beside the choices on large screens and updates live. The real menu changes only after Save changes; previously a pick was saved immediately.
+
+### Fixed
+- A booking that fails to save during an import shows a plain message in all five languages instead of a database error.
+
 ## [1.7.2] - 2026-12-06
 
 ### Added

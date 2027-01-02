@@ -13,6 +13,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { InfoHint } from "@/components/ui/info-hint";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -329,7 +330,10 @@ export function PublishDialog({
         </CollapsibleDrawer>
 
         <div className="flex items-center justify-between gap-3">
-          <Label htmlFor="publish-dialog-discover">{t("discoverLabel")}</Label>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Label htmlFor="publish-dialog-discover">{t("discoverLabel")}</Label>
+            <InfoHint label={t("discoverHint")} />
+          </div>
           <Switch
             id="publish-dialog-discover"
             checked={listed}

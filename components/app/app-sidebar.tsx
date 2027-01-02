@@ -6,14 +6,8 @@ import { Link, usePathname } from "@/lib/i18n/navigation";
 import { useIsRtl } from "@/lib/i18n/rtl";
 import {
   BellIcon,
-  LayoutDashboardIcon,
   LogOutIcon,
   SettingsIcon,
-  ContactIcon,
-  UsersRoundIcon,
-  CalendarCheck2Icon,
-  ImageIcon,
-  MessageSquareIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NotificationPopover } from "@/components/notifications/NotificationPopover";
@@ -37,23 +31,9 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { MEMBER_NAV, OWNER_NAV } from "@/components/app/app-nav";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { LocaleSwitcher } from "@/components/app/locale-switcher";
-
-const OWNER_NAV = [
-  { href: "/dashboard" as const, labelKey: "dashboard", icon: LayoutDashboardIcon },
-  { href: "/inquiries" as const, labelKey: "inquiries", icon: MessageSquareIcon },
-  { href: "/bookings" as const, labelKey: "bookings", icon: CalendarCheck2Icon },
-  { href: "/clients" as const, labelKey: "clients", icon: ContactIcon },
-  { href: "/teams" as const, labelKey: "teams", icon: UsersRoundIcon },
-  { href: "/portfolio" as const, labelKey: "portfolio", icon: ImageIcon },
-];
-
-const MEMBER_NAV = [
-  { href: "/bookings" as const, labelKey: "bookings", icon: CalendarCheck2Icon },
-  { href: "/clients" as const, labelKey: "clients", icon: ContactIcon },
-  { href: "/teams" as const, labelKey: "teams", icon: UsersRoundIcon },
-];
 
 function getInitials(name: string | null, email: string): string {
   if (name && name.trim().length > 0) {

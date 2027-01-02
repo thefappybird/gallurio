@@ -12,6 +12,7 @@ test.describe("vocabulary: owner", () => {
     await expect(venue).toBeEnabled({ timeout: 90_000 });
     await venue.click();
     await expect(venue).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("button", { name: "Save changes" }).click();
 
     // Whole app relabels (router.refresh): sidebar words for the Venue preset.
     await expect(page.getByRole("link", { name: "Events" }).first()).toBeVisible({ timeout: 30_000 });
@@ -29,6 +30,8 @@ test.describe("vocabulary: owner", () => {
     await page.goto("/settings/customize");
     const match = page.getByRole("radio").first();
     await match.click();
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByRole("button", { name: "Save changes" })).toBeDisabled();
     await expect(match).toHaveAttribute("aria-checked", "true");
   });
 });
